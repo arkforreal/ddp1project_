@@ -1,0 +1,2063 @@
+clean_html = '''<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MakanDiUI — E-Katalog Kantin Fasilkom &amp; Info Kantin UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    if (typeof window !== "undefined" && window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"DM Sans"', "sans-serif"],
+              display: ['"Plus Jakarta Sans"', "sans-serif"],
+            },
+            colors: {
+              cream: "#FFFDF7",
+              sunset: "#FF6B35",
+              makara: "#FFD166",
+              mint: "#06D6A0",
+              coral: "#EF476F",
+              ink: "#1E293B",
+            },
+            boxShadow: {
+              neo: "4px 4px 0px 0px #1E293B",
+              "neo-sm": "2px 2px 0px 0px #1E293B",
+              "neo-lg": "6px 6px 0px 0px #1E293B",
+            },
+          },
+        },
+      };
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FFFDF7;
+      color: #1E293B;
+      background-image: radial-gradient(#1E293B 0.7px, transparent 0.7px);
+      background-size: 22px 22px;
+    }
+
+    .neo-card {
+      border: 2px solid #1E293B;
+      box-shadow: 4px 4px 0px 0px #1E293B;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .neo-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px 0px #1E293B;
+    }
+
+    .neo-btn {
+      border: 2px solid #1E293B;
+      box-shadow: 3px 3px 0px 0px #1E293B;
+      transition: all 0.12s ease;
+    }
+
+    .neo-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px 0px #1E293B;
+    }
+
+    .neo-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px 0px #1E293B;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shakeSlot {
+      0%, 100% { transform: translateY(0); }
+      25% { transform: translateY(-4px); }
+      75% { transform: translateY(4px); }
+    }
+    .slot-spinning {
+      animation: shakeSlot 0.14s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-makara selection:text-ink">
+
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b-2 border-ink">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="resetAllFilters()" class="flex items-center gap-2.5 group text-left">
+          <div class="w-10 h-10 bg-makara border-2 border-ink rounded-xl shadow-neo-sm flex items-center justify-center text-xl group-hover:rotate-6 transition-transform">
+            🍱
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-xl tracking-tight text-ink">MakanDi<span class="text-sunset">UI</span></span>
+              <span class="text-[10px] font-extrabold bg-mint border border-ink px-2 py-0.5 rounded-full uppercase">Pacil Edition</span>
+            </div>
+            <p class="text-[11px] font-medium text-slate-600 hidden sm:block">Direktori Menu &amp; Info Kantin Kampus UI Depok</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleDenahSection()" id="headerDenahBtn" class="neo-btn bg-white hover:bg-makara/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Lihat Denah Stan Kantin Fasilkom">
+          <span>🗺️</span>
+          <span class="hidden md:inline">Denah Pacil</span>
+        </button>
+
+        <button type="button" onclick="toggleSavedFilter()" id="savedToggleBtn" class="neo-btn bg-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Menu Favorit Tersimpan">
+          <span id="savedHeartIcon">🤍</span>
+          <span id="savedCount" class="bg-makara border border-ink px-1.5 py-0.5 rounded-md font-extrabold">0</span>
+        </button>
+
+        <div class="relative">
+          <select id="facultySelect" onchange="handleFacultyChange(this.value)" aria-label="Pilih Kantin Fakultas"
+            class="neo-btn appearance-none bg-makara text-ink font-display font-bold text-xs sm:text-sm pl-3 pr-8 py-2 rounded-xl cursor-pointer focus:outline-none">
+            <option value="ALL">📍 Semua Fakultas</option>
+            <option value="fasilkom">💻 Kantin Fasilkom (15 Stan)</option>
+            <option value="fmipa">🧪 Kantin FMIPA</option>
+            <option value="ft">⚙️ Kantin Teknik (Dallas)</option>
+            <option value="fib">🎭 Kantin Sastra (Kansat)</option>
+            <option value="feb">📊 Kantin FEB (Kuning)</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-ink">
+            <i data-lucide="chevron-down" class="w-4 h-4 stroke-[2.5]"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-8">
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 bg-white border-2 border-ink rounded-2xl shadow-neo p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+        <div class="hidden sm:flex items-center gap-1.5 bg-makara border-2 border-ink px-3 py-1 rounded-full text-xs font-extrabold rotate-2 absolute top-4 right-4 shadow-neo-sm">
+          <span>📘</span> Data Asli E-Katalog Kantin Pacil
+        </div>
+
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-bold text-sunset bg-sunset/10 border border-sunset/30 px-3 py-1 rounded-lg mb-2.5">
+            <span class="w-2 h-2 rounded-full bg-sunset animate-pulse"></span>
+            <span id="liveClock">12:00 WIB</span>
+            <span>•</span>
+            <span id="timePhaseLabel">Jam Makan Siang</span>
+          </div>
+          <h1 id="contextualGreeting" class="font-display font-extrabold text-2xl sm:text-4xl text-ink leading-tight">
+            Waktunya isi bensin, Anak UI! 🍱
+          </h1>
+          <p class="text-slate-600 text-sm sm:text-base mt-1.5 font-medium max-w-2xl">
+            Cari menu, cek kode stan (<code class="bg-cream border border-ink/20 px-1.5 py-0.5 rounded text-xs font-bold">A1</code>–<code class="bg-cream border border-ink/20 px-1.5 py-0.5 rounded text-xs font-bold">F4</code>), pantau status kantin buka, atau pre-order langsung via WhatsApp tenant.
+          </p>
+        </div>
+
+        <div class="mt-5 relative">
+          <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-ink">
+            <i data-lucide="search" class="w-5 h-5 stroke-[2.5]"></i>
+          </div>
+          <input type="text" id="searchInput" oninput="applyFilters()"
+            placeholder="Cari rendang, mie slebew, kebab putra, C2, E2, es kelapa..."
+            class="w-full bg-cream border-2 border-ink rounded-xl pl-11 pr-10 py-3.5 text-sm sm:text-base font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sunset shadow-neo-sm transition-all" />
+          <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 flex items-center text-slate-500 hover:text-ink" title="Hapus pencarian">
+            <i data-lucide="x-circle" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 bg-sunset border-2 border-ink rounded-2xl shadow-neo p-5 sm:p-6 flex flex-col justify-between text-white relative">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="bg-mint text-ink border-2 border-ink px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-neo-sm">
+              <span class="w-2 h-2 rounded-full bg-ink animate-ping"></span>
+              <span id="openCanteenCounter">4 Kantin Buka</span>
+            </span>
+            <span class="text-[11px] font-bold bg-ink/25 px-2.5 py-1 rounded-lg">
+              🔥 Rame: 12.00–13.00
+            </span>
+          </div>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl leading-snug">
+            Anti-Wacana Club: Bingung Makan Apa?
+          </h2>
+          <p class="text-white/95 text-xs sm:text-sm font-medium leading-relaxed">
+            Setel fakultas &amp; kondisi dompet, lalu biarkan mesin gacha pilihin menu yang lagi buka!
+          </p>
+        </div>
+
+        <button type="button" onclick="openGachaModal()" class="mt-5 w-full neo-btn bg-makara text-ink font-display font-extrabold text-base py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-yellow-300">
+          <span class="text-xl">🎲</span> Gacha Makan Siang!
+        </button>
+      </div>
+    </section>
+
+    <section id="denahFasilkomSection" class="bg-white border-2 border-ink rounded-2xl shadow-neo p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="bg-makara border border-ink px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">DENAH TENANT PACIL</span>
+            <span class="text-xs font-bold text-slate-500">15 Stan Aktif</span>
+          </div>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-ink mt-1">
+            🗺️ Denah Interaktif Kantin Fasilkom UI
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">
+            Klik kode stan (<strong class="text-ink">A1</strong> s.d. <strong class="text-ink">F4</strong>) untuk memfilter menu tenant atau langsung buka katalog &amp; WhatsApp-nya.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="clearBoothBtn" onclick="selectBoothFilter(null)" class="hidden neo-btn bg-coral text-white px-3 py-1.5 rounded-xl text-xs font-bold">
+            ✕ Reset Stan (<span id="activeBoothLabel"></span>)
+          </button>
+          <button type="button" onclick="toggleDenahCollapse()" id="collapseDenahBtn" class="neo-btn bg-cream px-3 py-1.5 rounded-xl text-xs font-bold">
+            Sembunyikan Denah
+          </button>
+        </div>
+      </div>
+
+      <div id="denahGridWrapper" class="space-y-3 pt-1">
+        <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-600 bg-cream border border-ink/20 px-3 py-2 rounded-xl">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-makara border border-ink inline-block"></span> Stan Makanan Berat</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-mint/40 border border-ink inline-block"></span> Minuman &amp; Segar</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-orange-200 border border-ink inline-block"></span> Jajanan &amp; Warkop</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-dashed border-ink/40 inline-block"></span> Area Meja / Kosong</span>
+        </div>
+
+        <div class="overflow-x-auto pb-2">
+          <div class="min-w-[680px] bg-cream border-2 border-ink rounded-2xl p-4">
+            <div class="text-center text-[11px] font-extrabold tracking-widest uppercase text-slate-500 mb-3">
+              ⬆️ ARAH GEDUNG LAMA / BALAIRUNG FASILKOM ⬆️
+            </div>
+
+            <div id="pacilBoothMapGrid" class="grid grid-cols-6 gap-2.5"></div>
+
+            <div class="text-center text-[11px] font-extrabold tracking-widest uppercase text-slate-500 mt-3">
+              ⬇️ AREA DUDUK MAHASISWA &amp; PINTU MASUK ⬇️
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-2">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterPillsContainer">
+        <button type="button" onclick="toggleQuickFilter('ALL')" data-filter="ALL" class="filter-pill neo-btn bg-ink text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">
+          ✨ Semua Menu
+        </button>
+        <button type="button" onclick="toggleQuickFilter('OPEN')" data-filter="OPEN" class="filter-pill neo-btn bg-white text-ink px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
+          <span>🟢</span> Buka Sekarang
+        </button>
+        <button type="button" onclick="toggleQuickFilter('RECOMMENDED')" data-filter="RECOMMENDED" class="filter-pill neo-btn bg-white text-ink px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
+          <span>⭐</span> Recommended Pacil
+        </button>
+        <button type="button" onclick="toggleQuickFilter('CHEAP')" data-filter="CHEAP" class="filter-pill neo-btn bg-white text-ink px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
+          <span>💸</span> Tanggal Tua (&le;15rb)
+        </button>
+        <button type="button" onclick="toggleQuickFilter('LAUK')" data-filter="LAUK" class="filter-pill neo-btn bg-white text-ink px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
+          <span>🍗</span> Ayam &amp; Lauk
+        </button>
+        <button type="button" onclick="toggleQuickFilter('MIE')" data-filter="MIE" class="filter-pill neo-btn bg-white text-ink px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
+          <span>🍜</span> Mie &amp; Berkuah
+        </button>
+        <button type="button" onclick="toggleQuickFilter('SNACK')" data-filter="SNACK" class="filter-pill neo-btn bg-white text-ink px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
+          <span>🍔</span> Jajanan &amp; Snack
+        </button>
+        <button type="button" onclick="toggleQuickFilter('DRINK')" data-filter="DRINK" class="filter-pill neo-btn bg-white text-ink px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
+          <span>🥤</span> Minuman Segar
+        </button>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-ink flex items-center gap-2">
+            <span>🏛️</span> Status Kantin Fakultas UI
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">
+            Klik kartu untuk melihat menu fakultas tersebut, atau bantu laporkan tingkat keramaian.
+          </p>
+        </div>
+        <span class="text-xs font-bold text-slate-500">Geser horizontal →</span>
+      </div>
+
+      <div id="canteensContainer" class="flex gap-4 overflow-x-auto no-scrollbar pb-3 pt-1"></div>
+    </section>
+
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-ink flex items-center gap-2">
+            <span>🍽️</span> Eksplor Menu &amp; Tenant Kantin
+          </h2>
+          <p id="menuResultSubtitle" class="text-xs sm:text-sm text-slate-600 font-medium">
+            Menampilkan menu terbaik di kampus UI
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="resetFiltersBtn" onclick="resetAllFilters()" class="hidden neo-btn bg-white text-coral px-3 py-1.5 rounded-xl text-xs font-bold">
+            Reset Filter
+          </button>
+          <button type="button" onclick="openAdminModal()" class="neo-btn bg-ink text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 hover:bg-slate-800">
+            <span>⚙️</span> + Kelola Menu / Edit Status
+          </button>
+        </div>
+      </div>
+
+      <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <div id="emptyState" class="hidden bg-white border-2 border-ink rounded-2xl shadow-neo p-10 text-center space-y-3">
+        <div class="text-5xl">🥺🍽️</div>
+        <h3 class="font-display font-extrabold text-xl text-ink">Menu nggak ketemu nih!</h3>
+        <p class="text-sm text-slate-600 max-w-md mx-auto">
+          Coba kata kunci lain (misal: <em>rendang, ayam, indomie, es kelapa</em>) atau reset filter aktif kamu.
+        </p>
+        <button type="button" onclick="resetAllFilters()" class="neo-btn bg-makara px-5 py-2.5 rounded-xl font-bold text-sm">
+          Tampilkan Semua Menu
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 mt-16 pt-6 border-t-2 border-ink/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-slate-600">
+    <div class="flex items-center gap-2">
+      <span class="text-lg">🍱</span>
+      <span><strong class="text-ink">MakanDiUI</strong> • Data Kantin Fasilkom bersumber dari <em>E-Katalog Menu Kantin Pacil (FG2 MPKT-B)</em>.</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="openAdminModal()" class="underline font-bold text-ink hover:text-sunset">
+        + Kelola Menu / Edit Status
+      </button>
+      <span>•</span>
+      <span>Kampus UI Depok 💛</span>
+    </div>
+  </footer>
+
+  <div id="tenantModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/65 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-cream border-2 border-ink rounded-2xl shadow-neo-lg max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-pop">
+      <div id="tenantModalBanner" class="bg-makara border-b-2 border-ink p-5 flex items-start justify-between gap-3 shrink-0">
+        <div class="flex items-start gap-3.5">
+          <div id="tenantModalEmoji" class="w-14 h-14 bg-white border-2 border-ink rounded-2xl shadow-neo-sm flex items-center justify-center text-3xl shrink-0">
+            🍛
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span id="tenantModalBooth" class="bg-ink text-makara px-2.5 py-0.5 rounded-md text-xs font-extrabold">
+                STAN A1
+              </span>
+              <span id="tenantModalFaculty" class="bg-white border border-ink px-2.5 py-0.5 rounded-full text-xs font-bold">
+                Kantin Fasilkom UI
+              </span>
+              <span id="tenantModalStatus" class="bg-mint border border-ink px-2.5 py-0.5 rounded-full text-xs font-extrabold">
+                🟢 Buka
+              </span>
+            </div>
+            <h3 id="tenantModalName" class="font-display font-extrabold text-xl sm:text-2xl text-ink leading-tight">
+              Padang Mama Kila
+            </h3>
+            <p id="tenantModalMeta" class="text-xs font-semibold text-ink/80 mt-0.5">
+              Jam buka: 07.30 - 16.30 WIB • CP: +62-8954-0304-3483
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTenantModal()" class="w-9 h-9 bg-white border-2 border-ink rounded-xl flex items-center justify-center shadow-neo-sm hover:bg-coral hover:text-white transition-colors shrink-0">
+          <i data-lucide="x" class="w-5 h-5 stroke-[2.5]"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div id="tenantModalNotesBox" class="bg-white border-2 border-ink/20 rounded-xl p-3 text-xs text-slate-700 leading-relaxed"></div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h4 class="font-display font-extrabold text-sm uppercase tracking-wider text-ink">
+              📋 Daftar Lengkap Menu di Stan Ini (Klik + untuk Pre-Order)
+            </h4>
+            <span id="tenantItemCount" class="text-xs font-bold text-slate-500">4 Menu</span>
+          </div>
+          <div id="tenantMenuList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white border-2 border-ink rounded-2xl p-4 shadow-neo-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-display font-extrabold text-sm text-ink flex items-center gap-1.5">
+              <span>🛒</span> Catatan Pre-Order WhatsApp
+            </h4>
+            <button type="button" onclick="clearWaCart()" class="text-[11px] font-bold text-coral underline">
+              Kosongkan
+            </button>
+          </div>
+
+          <div id="waCartItemsList" class="text-xs text-slate-600 space-y-1.5">
+            <p class="italic text-slate-400">Belum ada item dipilih. Klik tombol <strong>+ Tambah</strong> di menu atas atau langsung chat tenant.</p>
+          </div>
+
+          <div>
+            <input type="text" id="waBuyerNote" placeholder="Catatan tambahan (misal: sambal dipisah, ambil jam 12.15, atas nama Budi)..."
+              class="w-full bg-cream border border-ink/40 rounded-lg px-3 py-2 text-xs font-medium focus:outline-none focus:border-ink" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-ink/10">
+            <div>
+              <span class="text-[11px] text-slate-500 block">Estimasi Total:</span>
+              <span id="waCartTotal" class="font-display font-extrabold text-lg text-ink">Rp0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="copyWaOrderText()" class="neo-btn bg-cream px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+              </button>
+              <a id="waDirectLink" href="#" target="_blank" rel="noopener noreferrer"
+                class="neo-btn bg-mint text-ink px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 hover:bg-emerald-400">
+                <span>💬</span> Pesan via WA Tenant
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gachaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/65 backdrop-blur-xs p-4">
+    <div class="bg-cream border-2 border-ink rounded-2xl shadow-neo-lg max-w-md w-full p-6 relative animate-pop">
+      <button type="button" onclick="closeGachaModal()" class="absolute top-4 right-4 w-8 h-8 bg-white border-2 border-ink rounded-lg flex items-center justify-center hover:bg-coral hover:text-white transition-colors">
+        <i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i>
+      </button>
+
+      <div class="text-center space-y-1.5">
+        <span class="inline-block bg-makara border-2 border-ink px-3 py-0.5 rounded-full text-[11px] font-extrabold">
+          🎲 GACHA MAKAN SIANG UI
+        </span>
+        <h3 class="font-display font-extrabold text-2xl text-ink">Takdir Perut Hari Ini!</h3>
+        <p class="text-xs text-slate-600 font-medium">Filter fakultas &amp; budget sebelum memutar:</p>
+      </div>
+
+      <div class="mt-4 space-y-2.5">
+        <div>
+          <label for="gachaFacultySelect" class="text-[11px] font-extrabold text-slate-600 block mb-1">📍 Lokasi Kantin:</label>
+          <select id="gachaFacultySelect" class="w-full bg-white border-2 border-ink rounded-xl px-3 py-2 text-xs font-bold focus:outline-none">
+            <option value="ALL">Semua Kantin UI yang Buka</option>
+            <option value="fasilkom">Khusus Kantin Fasilkom (Pacil)</option>
+            <option value="fmipa">Khusus Kantin FMIPA</option>
+            <option value="ft">Khusus Kantin Teknik (Dallas)</option>
+            <option value="fib">Khusus Kantin Sastra (Kansat)</option>
+            <option value="feb">Khusus Kantin FEB</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setGachaBudget('ALL')" id="budgetAllBtn" class="neo-btn bg-ink text-white py-2 px-3 rounded-xl text-xs font-bold flex flex-col items-center">
+            <span>🤑 Bebas / Sultan</span>
+            <span class="text-[10px] opacity-80 font-normal">Semua Harga</span>
+          </button>
+          <button type="button" onclick="setGachaBudget('HEMAT')" id="budgetHematBtn" class="neo-btn bg-white text-ink py-2 px-3 rounded-xl text-xs font-bold flex flex-col items-center">
+            <span>🪙 Tanggal Tua</span>
+            <span class="text-[10px] text-slate-500 font-normal">Harga &le; 15rb</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gachaResultBox" class="mt-4 bg-white border-2 border-ink rounded-2xl p-5 text-center shadow-neo-sm min-h-[195px] flex flex-col items-center justify-center">
+        <div id="gachaEmoji" class="text-5xl mb-2">🎰</div>
+        <h4 id="gachaMenuName" class="font-display font-extrabold text-lg text-ink">Siap diacak nih!</h4>
+        <p id="gachaMenuMeta" class="text-xs text-slate-600 mt-1 font-medium">Klik tombol di bawah untuk mencari rekomendasi makan siangmu.</p>
+        <div id="gachaTags" class="flex flex-wrap justify-center gap-1.5 mt-3"></div>
+      </div>
+
+      <div class="mt-4 space-y-2">
+        <button type="button" id="spinBtn" onclick="spinGacha()" class="w-full neo-btn bg-sunset text-white font-display font-extrabold py-3 px-4 rounded-xl text-base flex items-center justify-center gap-2 hover:bg-orange-600">
+          <span>🎲</span> <span id="spinBtnText">Putar Sekarang!</span>
+        </button>
+        <div id="gachaWinnerActions" class="hidden grid-cols-2 gap-2">
+          <button type="button" onclick="openGachaWinnerTenant()" class="neo-btn bg-makara text-ink font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1">
+            <span>📋</span> Lihat Stan
+          </button>
+          <a id="gachaWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="neo-btn bg-mint text-ink font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1">
+            <span>💬</span> Pesan via WA
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="crowdModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/65 backdrop-blur-xs p-4">
+    <div class="bg-cream border-2 border-ink rounded-2xl shadow-neo-lg max-w-sm w-full p-6 relative animate-pop">
+      <button type="button" onclick="closeCrowdModal()" class="absolute top-4 right-4 w-8 h-8 bg-white border-2 border-ink rounded-lg flex items-center justify-center hover:bg-coral hover:text-white">
+        <i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i>
+      </button>
+      <div class="text-center space-y-1">
+        <span class="text-3xl">📢</span>
+        <h3 class="font-display font-extrabold text-xl text-ink">Lapor Situasi Kantin</h3>
+        <p id="crowdModalSubtitle" class="text-xs text-slate-600 font-medium">Bantu teman UI lainnya tau kondisi antrean sekarang!</p>
+      </div>
+
+      <div class="space-y-2.5 mt-4">
+        <button type="button" onclick="submitCrowdStatus('Santai', 28)" class="w-full neo-btn bg-mint/30 hover:bg-mint text-ink p-3 rounded-xl text-left flex items-center justify-between font-bold text-sm">
+          <span>😌 Antrean Santai (~25%)</span>
+          <span class="text-xs font-normal">Banyak kursi kosong</span>
+        </button>
+        <button type="button" onclick="submitCrowdStatus('Sedang', 60)" class="w-full neo-btn bg-makara/40 hover:bg-makara text-ink p-3 rounded-xl text-left flex items-center justify-between font-bold text-sm">
+          <span>🙂 Ramai Lancar (~60%)</span>
+          <span class="text-xs font-normal">Antre 3–5 menitan</span>
+        </button>
+        <button type="button" onclick="submitCrowdStatus('Rame Banget', 92)" class="w-full neo-btn bg-coral/25 hover:bg-coral hover:text-white text-ink p-3 rounded-xl text-left flex items-center justify-between font-bold text-sm">
+          <span>🥵 Rame Banget! (~90%)</span>
+          <span class="text-xs font-normal">Penuh / antre panjang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/65 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-cream border-2 border-ink rounded-2xl shadow-neo-lg max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+      <div class="bg-ink text-white p-4 sm:p-5 flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-[10px] font-extrabold bg-makara text-ink px-2 py-0.5 rounded uppercase">Mode Pengelola</span>
+          <h3 class="font-display font-extrabold text-lg sm:text-xl mt-0.5">⚙️ Kelola Menu, Status Kantin &amp; JSON</h3>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="w-8 h-8 bg-white text-ink rounded-lg flex items-center justify-center hover:bg-coral hover:text-white">
+          <i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6 flex-1 text-xs">
+        <div class="space-y-2">
+          <h4 class="font-display font-extrabold text-sm text-ink">1. Ubah Status Buka/Tutup Kantin Fakultas</h4>
+          <div id="adminCanteenList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <form onsubmit="handleAddMenuSubmit(event)" class="bg-white border-2 border-ink rounded-2xl p-4 space-y-3">
+          <h4 class="font-display font-extrabold text-sm text-ink">2. + Tambah Menu Baru ke Katalog</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="newMenuName" class="font-bold block mb-1">Nama Menu *</label>
+              <input type="text" id="newMenuName" required placeholder="Contoh: Nasi Goreng Gila Spesial"
+                class="w-full bg-cream border border-ink rounded-lg px-3 py-2 font-medium" />
+            </div>
+            <div>
+              <label for="newMenuPrice" class="font-bold block mb-1">Harga (Rp) *</label>
+              <input type="number" id="newMenuPrice" required min="1000" step="500" placeholder="15000"
+                class="w-full bg-cream border border-ink rounded-lg px-3 py-2 font-medium" />
+            </div>
+            <div>
+              <label for="newMenuTenantSelect" class="font-bold block mb-1">Pilih Tenant / Stan *</label>
+              <select id="newMenuTenantSelect" required class="w-full bg-cream border border-ink rounded-lg px-3 py-2 font-bold"></select>
+            </div>
+            <div>
+              <label for="newMenuCategory" class="font-bold block mb-1">Kategori *</label>
+              <select id="newMenuCategory" class="w-full bg-cream border border-ink rounded-lg px-3 py-2 font-bold">
+                <option value="LAUK">🍗 Ayam &amp; Lauk</option>
+                <option value="MIE">🍜 Mie &amp; Berkuah</option>
+                <option value="SNACK">🍔 Jajanan &amp; Snack</option>
+                <option value="DRINK">🥤 Minuman Segar</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+              <input type="checkbox" id="newMenuRecommended" checked class="w-4 h-4 accent-sunset" />
+              <span>⭐ Tandai sebagai Recommended</span>
+            </label>
+            <button type="submit" class="neo-btn bg-mint text-ink font-extrabold px-4 py-2 rounded-xl">
+              + Simpan Menu Baru
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white border-2 border-ink rounded-2xl p-4 space-y-2.5">
+          <h4 class="font-display font-extrabold text-sm text-ink">3. Backup / Reset Database Lokal</h4>
+          <p class="text-slate-600">Semua perubahan tersimpan otomatis di browser kamu. Kamu juga bisa menyalin data JSON untuk dibagikan ke tim.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportDataJson()" class="neo-btn bg-makara text-ink font-bold px-3.5 py-2 rounded-xl">
+              📋 Salin JSON Database
+            </button>
+            <button type="button" onclick="resetDatabaseToDefault()" class="neo-btn bg-coral text-white font-bold px-3.5 py-2 rounded-xl">
+              🔄 Reset ke Data Awal PDF Pacil
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const DEFAULT_CANTEENS = [
+      {
+        id: "fasilkom",
+        name: "Kantin Fasilkom UI (Pacil)",
+        shortName: "Fasilkom UI",
+        area: "Gedung Lama / Balairung",
+        hours: "07.30 - 17.00",
+        status: "OPEN",
+        crowd: "Rame Banget",
+        crowdPercent: 84,
+        tenantsCount: 15,
+        badgeColor: "bg-blue-100",
+      },
+      {
+        id: "fmipa",
+        name: "Kantin FMIPA (KFMIPA)",
+        shortName: "FMIPA",
+        area: "Rumpun Sains & Teknologi",
+        hours: "07.30 - 16.30",
+        status: "OPEN",
+        crowd: "Sedang",
+        crowdPercent: 58,
+        tenantsCount: 12,
+        badgeColor: "bg-sky-100",
+      },
+      {
+        id: "ft",
+        name: "Kantin Teknik (Dallas FT)",
+        shortName: "FT Dallas",
+        area: "Fakultas Teknik",
+        hours: "07.00 - 17.30",
+        status: "OPEN",
+        crowd: "Rame Banget",
+        crowdPercent: 88,
+        tenantsCount: 18,
+        badgeColor: "bg-indigo-100",
+      },
+      {
+        id: "fib",
+        name: "Kantin Sastra (Kansat FIB)",
+        shortName: "FIB Kansat",
+        area: "Rumpun Ilmu Budaya",
+        hours: "08.00 - 17.00",
+        status: "OPEN",
+        crowd: "Santai",
+        crowdPercent: 32,
+        tenantsCount: 14,
+        badgeColor: "bg-amber-100",
+      },
+      {
+        id: "feb",
+        name: "Kantin FEB (Kantin Kuning)",
+        shortName: "FEB",
+        area: "Fakultas Ekonomi & Bisnis",
+        hours: "07.30 - 15.00",
+        status: "CLOSING_SOON",
+        crowd: "Santai",
+        crowdPercent: 35,
+        tenantsCount: 11,
+        badgeColor: "bg-yellow-100",
+      },
+    ];
+
+    const DEFAULT_TENANTS = [
+      {
+        id: "pacil-a1",
+        faculty: "fasilkom",
+        booth: "A1",
+        name: "Padang Mama Kila",
+        contactName: "Mama Kila",
+        wa: "62895403043483",
+        category: "LAUK",
+        emoji: "🍛",
+        cardGradient: "from-amber-100 to-orange-100",
+        notes: "Serba-serbi lauk-pauk Padang ~10k. Nasi putih 7k. Cocok untuk makan siang kenyang!",
+        items: [
+          { name: "Rendang + Nasi", price: 17000, recommended: true, note: "Rendang 10k + Nasi 7k" },
+          { name: "Rendang (Lauk Saja)", price: 10000, recommended: true },
+          { name: "Ayam Bakar + Nasi", price: 17000, recommended: true, note: "Ayam Bakar 10k + Nasi 7k" },
+          { name: "Ayam Bakar (Lauk Saja)", price: 10000, recommended: true },
+          { name: "Gulai Ayam", price: 10000, recommended: false },
+          { name: "Nasi Putih", price: 7000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-b1",
+        faculty: "fasilkom",
+        booth: "B1",
+        name: "Aneka Minuman & Softdrinks",
+        contactName: "Stan B1 Pacil",
+        wa: "6281387720900",
+        category: "DRINK",
+        emoji: "🧃",
+        cardGradient: "from-cyan-100 to-blue-100",
+        notes: "Tersedia juga Vit/Vica (3k), 1500ml (5k), Kopi ABC/Susu Kedelai (5k), Mizone/Milo Kotak (6k), Larutan/Oronamin-C (7k), Kopi Nescafe/Hydrococo/Adem Sari (8k), Orange Water (9k), Es Krim (4k–8k).",
+        items: [
+          { name: "Aqua / Le Minerale 600ml", price: 4000, recommended: false },
+          { name: "Teh Pucuk Harum", price: 4000, recommended: false },
+          { name: "Teh Botol Sosro", price: 5000, recommended: false },
+          { name: "Nu Greentea", price: 7000, recommended: false },
+          { name: "Kopi Good Day", price: 7000, recommended: false },
+          { name: "Nu Milktea / Teh Tarik", price: 8000, recommended: false },
+          { name: "Susu Ultra", price: 8000, recommended: false },
+          { name: "Pocari Sweat", price: 9000, recommended: false },
+          { name: "Yoghurt Cimory Squeeze", price: 10000, recommended: false },
+          { name: "Milo Kaleng", price: 11000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-b2",
+        faculty: "fasilkom",
+        booth: "B2",
+        name: "Kebab Putra",
+        contactName: "Kebab Putra Pacil",
+        wa: "6281289259726",
+        category: "SNACK",
+        emoji: "🌯",
+        cardGradient: "from-yellow-100 to-amber-100",
+        notes: "Menu unggulan: Beef Burger, Kebab Sedang/Spesial, dan Dimsum Chili Oil + Mentai!",
+        items: [
+          { name: "Beef Burger (Original + Keju)", price: 13000, recommended: true },
+          { name: "Kebab Sedang", price: 13000, recommended: true },
+          { name: "Kebab Spesial", price: 20000, recommended: true },
+          { name: "Dimsum (Chili Oil + Mentai)", price: 15000, recommended: true },
+          { name: "Chicken Burger (Original + Keju)", price: 10000, recommended: false },
+          { name: "Kebab Kecil", price: 10000, recommended: false },
+          { name: "Kebab Besar", price: 16000, recommended: false },
+          { name: "Spaghetti / Aneka Pasta", price: 13000, recommended: false },
+          { name: "Pizza Mini", price: 10000, recommended: false },
+          { name: "Roti Maryam Spesial", price: 10000, recommended: false },
+          { name: "Roti Maryam Original", price: 7000, recommended: false },
+          { name: "Kentang / Jamur / Otak-otak Crispy", price: 7000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-c1",
+        faculty: "fasilkom",
+        booth: "C1",
+        name: "Aneka Jajanan Pacil",
+        contactName: "Stan C1 Pacil",
+        wa: "6281387720900",
+        category: "SNACK",
+        emoji: "🍙",
+        cardGradient: "from-rose-100 to-orange-100",
+        notes: "Lengkap dari ganjel perut kelas pagi (Risol, Onigiri, Ketan Susu) sampai makanan berat (Rice Mentai & Nasi Kebuli).",
+        items: [
+          { name: "Onigiri / Kimbab / Sushi", price: 10000, recommended: false },
+          { name: "Rice Mentai", price: 15000, recommended: false },
+          { name: "Nasi Kebuli", price: 17000, recommended: false },
+          { name: "Risol Mayones / Pastel / Bomboloni", price: 4000, recommended: false },
+          { name: "Sosis Solo / Macaroni Schotel", price: 5000, recommended: false },
+          { name: "Aneka Sandwich", price: 10000, recommended: false },
+          { name: "Ketan Susu Keju", price: 8000, recommended: false },
+          { name: "Sosis Bakar / Bakso Bakar", price: 7000, recommended: false },
+          { name: "Gabin Tape / Ubi Ungu", price: 3000, recommended: false },
+          { name: "Brownies Bakar", price: 20000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-c2",
+        faculty: "fasilkom",
+        booth: "C2",
+        name: "Warkop Suyono",
+        contactName: "Pak Suyono",
+        wa: "6285885240844",
+        category: "MIE",
+        emoji: "🍜",
+        cardGradient: "from-orange-100 to-yellow-100",
+        notes: "Pilihan selai Roti Bakar: Coklat, Kacang, Nanas, Stroberi. Minuman hangat juga lengkap (Teh Tawar 2k, Teh Manis 4k, Kopi 5k, Kopi Susu/Ovaltine 8k).",
+        items: [
+          { name: "Indomie Telur / Kornet / Keju", price: 12000, recommended: true },
+          { name: "Indomie Telur + Kornet / Keju", price: 15000, recommended: true },
+          { name: "Roti Kornet + Keju", price: 12000, recommended: true },
+          { name: "Indomie Rebus / Goreng Polos", price: 8000, recommended: false },
+          { name: "Indomie Double", price: 15000, recommended: false },
+          { name: "Indomie Double + Telur / Kornet / Keju", price: 18000, recommended: false },
+          { name: "Indomie Telur + Kornet + Keju", price: 18000, recommended: false },
+          { name: "Roti Bakar (Coklat/Kacang/Nanas/Stroberi)", price: 7000, recommended: false },
+          { name: "Roti Keju", price: 8000, recommended: false },
+          { name: "Pisang Bakar", price: 10000, recommended: false },
+          { name: "Siomay / Batagor", price: 10000, recommended: false },
+          { name: "Siomay / Batagor Telur", price: 13000, recommended: false },
+          { name: "Kopi Susu / Susu Ovaltine", price: 8000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-c3",
+        faculty: "fasilkom",
+        booth: "C3",
+        name: "Minuman Segar Arifin",
+        contactName: "Bapak Arifin",
+        wa: "6281510018071",
+        category: "DRINK",
+        emoji: "🥤",
+        cardGradient: "from-emerald-100 to-teal-100",
+        notes: "Pilihan Jus: Apel, Alpukat, Buah Naga, Jambu, Jeruk, Mangga, Melon, Pisang, Sirsak, Stroberi, Tomat, Wortel. Milkshake: Cokelat, Teh Tarik, Cappucino, Milo, Stroberi, Jeruk. Toppings: Whipcream +4k, Buah/Keju +3k, Jelly/Meses +2k.",
+        items: [
+          { name: "Es Teh Manis", price: 5000, recommended: true },
+          { name: "Aneka Jus Buah (Alpukat/Mangga/Naga/dll)", price: 10000, recommended: true },
+          { name: "Aneka Milkshake (Cokelat/Milo/Tarik/dll)", price: 10000, recommended: true },
+          { name: "Es Teh Lemon / Milo / Susu", price: 8000, recommended: false },
+          { name: "Es Jeruk", price: 8000, recommended: false },
+          { name: "Jus Mix 2 Buah", price: 13000, recommended: false },
+          { name: "Jus Mix 3 Buah", price: 15000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-c4",
+        faculty: "fasilkom",
+        booth: "C4",
+        name: "Break Point",
+        contactName: "Break Point Pacil",
+        wa: "6281382955491",
+        category: "DRINK",
+        emoji: "🧋",
+        cardGradient: "from-purple-100 to-pink-100",
+        notes: "Tersedia ukuran Regular (R) dan Large (L). Varian toppings Sop Durian/Dessert: Kelapa+Keju, Stroberi, Ketan, Kacang Merah, Roti, Cendol. Juga ada Aneka Buah Potong & Asinan Buah (~5k).",
+        items: [
+          { name: "Mango Yakult (R / L: 13k)", price: 11000, recommended: true },
+          { name: "Es Kopi Susu GA (R / L: 12k)", price: 10000, recommended: true },
+          { name: "Sop Buah (R / L: 17k)", price: 10000, recommended: true },
+          { name: "Alpukat Kocok (R / L: 13k)", price: 11000, recommended: true },
+          { name: "Mango Jelly / Oreo Jelly (R / L: 13k)", price: 11000, recommended: false },
+          { name: "Es Susu Matcha / Taro Milk (R / L: 12k)", price: 10000, recommended: false },
+          { name: "Boba Aneka Rasa / Mohito (R / L: 12k)", price: 10000, recommended: false },
+          { name: "Capcin / Cendol (R / L: 10k)", price: 8000, recommended: false },
+          { name: "Salad Buah (R / L: 9k)", price: 7000, recommended: false },
+          { name: "Sop Durian / Es Kacang Merah (R / L: 17k)", price: 10000, recommended: false },
+          { name: "Durian Kocok (R / L: 13k)", price: 11000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-d1",
+        faculty: "fasilkom",
+        booth: "D1",
+        name: "Nasi Rames Bu Ani",
+        contactName: "Bu Ani",
+        wa: "6282298211255",
+        category: "LAUK",
+        emoji: "🍲",
+        cardGradient: "from-lime-100 to-emerald-100",
+        notes: "Pilihan Sambal: Sambal Terasi & Sambal Ijo. Tersedia aneka gorengan (Tempe Goreng, Bakwan, Tahu Isi, Nugget, Sosis Gulung Mie). Catatan: Bungkus tambah 2k.",
+        items: [
+          { name: "Nasi + Ayam + Sayur", price: 8000, recommended: false },
+          { name: "Nasi + Ikan + Sayur", price: 12000, recommended: false },
+          { name: "Nasi + Telur + Sayur", price: 15000, recommended: false },
+          { name: "Nasi + Daging + Sayur", price: 15000, recommended: false },
+          { name: "Nasi Kuning Komplit", price: 18000, recommended: false },
+          { name: "Nasi Gudeg Krecek Ayam Opor", price: 18000, recommended: false },
+          { name: "Nasi Uduk Komplit", price: 18000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-d2",
+        faculty: "fasilkom",
+        booth: "D2",
+        name: "Pempek Nyai & Pancong Lumer",
+        contactName: "Kak Yoga",
+        wa: "6285714199040",
+        category: "SNACK",
+        emoji: "🥟",
+        cardGradient: "from-amber-100 to-yellow-100",
+        notes: "Semua Pempek sudah termasuk Cuko! Tambahan Pempek: Mie Kuning & Sohun (+2k), Ebi & Timun Cacah (+1k), Extra Cuko (+1k). Tambah topping dessert +2k.",
+        items: [
+          { name: "Pempek Kapal Selam (+ Cuko)", price: 17000, recommended: true },
+          { name: "Tekwan Komplit (12 Pentol, Jamur, Bengkoang)", price: 18000, recommended: true },
+          { name: "Pancong Lumer (Isi 5)", price: 15000, recommended: true },
+          { name: "Pempek Lenjer Besar (+ Cuko)", price: 17000, recommended: false },
+          { name: "Paket Pempek Isi 4", price: 15000, recommended: false },
+          { name: "Pempek Satuan (/pcs)", price: 4000, recommended: false },
+          { name: "Pancong Seres (Isi 5)", price: 12000, recommended: false },
+          { name: "Pancong Ori (Isi 5)", price: 10000, recommended: false },
+          { name: "Pukis (5 pcs)", price: 10000, recommended: false },
+          { name: "Waffles", price: 7000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-d3",
+        faculty: "fasilkom",
+        booth: "D3",
+        name: "Es Kelapa Segar Bu Aas",
+        contactName: "Bu Aas",
+        wa: "6283150091387",
+        category: "DRINK",
+        emoji: "🥥",
+        cardGradient: "from-teal-100 to-cyan-100",
+        notes: "Add On: Oreo (+2k), Meses Ceres (+2k), Keju (+2k), Susu (+3k). Juga tersedia Pop Ice/Toracafe/White Coffee (5k), Thai Tea/Teh Tarik/Creamy Latte/Singapore Sling/Chocolatos/Ovaltine/Hilo/Good Day (6k).",
+        items: [
+          { name: "Es Kelapa Segar", price: 6000, recommended: true },
+          { name: "Kelapa Utuh", price: 15000, recommended: true },
+          { name: "Es Haway (Jagung Susu Keju)", price: 10000, recommended: false },
+          { name: "Es Cokelat", price: 10000, recommended: false },
+          { name: "Minuman Spesial (M.S.) / M.S. Susu Jelly", price: 9000, recommended: false },
+          { name: "Dancow Dingin", price: 8000, recommended: false },
+          { name: "Susu Soda", price: 6000, recommended: false },
+          { name: "Thai Tea / Teh Tarik / Creamy Latte", price: 6000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-e2",
+        faculty: "fasilkom",
+        booth: "E2",
+        name: "Ayam KPK & Bebek Some One Surabaya",
+        contactName: "Cak Udin",
+        wa: "628161188564",
+        category: "LAUK",
+        emoji: "🦆",
+        cardGradient: "from-orange-100 to-red-100",
+        notes: "Pilihan Sambal: Sambal Matah, Sambal Terasi, Sambal Ijo. Menu ikan & cah lainnya: Bandeng Presto Kremes / Pecel Mujaer / Bawal Goreng (17k), Brokoli Ayam Jamur / Sapo Tahu (20k).",
+        items: [
+          { name: "Ayam Kalasan", price: 12000, recommended: true },
+          { name: "Nasi Gila Plus-Plus (Tahu, Tempe + Telur)", price: 18000, recommended: true },
+          { name: "Ayam Kremes", price: 19000, recommended: true },
+          { name: "Ayam Penyet", price: 19000, recommended: true },
+          { name: "Bebek Kremes / Bebek Koya / Rica-Rica", price: 21000, recommended: true },
+          { name: "Nasi Gila (Telur + Tumisan Sosis Bakso)", price: 12000, recommended: false },
+          { name: "Nasi Gila Plus (Tahu + Tempe)", price: 15000, recommended: false },
+          { name: "Tempe Penyet", price: 10000, recommended: false },
+          { name: "Ayam Rica-Rica / Asam Manis / Mentega / Bengis Ijo", price: 19000, recommended: false },
+          { name: "Bandeng Presto Kremes / Pecel Mujaer", price: 17000, recommended: false },
+          { name: "Brokoli Ayam Jamur / Sapo Tahu", price: 20000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-e3",
+        faculty: "fasilkom",
+        booth: "E3",
+        name: "Sate Pacil",
+        contactName: "Sate Pacil",
+        wa: "6287777111755",
+        category: "LAUK",
+        emoji: "🍢",
+        cardGradient: "from-amber-100 to-red-100",
+        notes: "Bisa pilih pakai Nasi (5k) atau Lontong (3k). Tersedia juga paket mix Sate + Sop Ayam/Kambing.",
+        items: [
+          { name: "8 Tusuk Sate Ayam + Nasi", price: 15000, recommended: true },
+          { name: "10 Tusuk Sate Kambing + Nasi", price: 18000, recommended: true },
+          { name: "10 Sate Ayam (Tanpa Nasi)", price: 14000, recommended: false },
+          { name: "10 Tusuk Sate Ayam + Nasi", price: 16000, recommended: false },
+          { name: "10 Sate Kambing (Tanpa Nasi)", price: 16000, recommended: false },
+          { name: "8 Tusuk Sate Kambing + Nasi", price: 16000, recommended: false },
+          { name: "5 Sate Ayam + 5 Sate Kambing + Nasi", price: 17000, recommended: false },
+          { name: "1/2 Sop + 1/2 Sate Ayam + Nasi", price: 16000, recommended: false },
+          { name: "Sop Ayam + Nasi", price: 15000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-e4",
+        faculty: "fasilkom",
+        booth: "E4",
+        name: "Dapur Magenta",
+        contactName: "Dhariyo / Sri Untari",
+        wa: "6281586113504",
+        category: "LAUK",
+        emoji: "🍗",
+        cardGradient: "from-fuchsia-100 to-rose-100",
+        notes: "Pilihan Sambal juara: Sambal Rempah/Hitam, Sambal Bawang, Sambal Terasi (Merah), Sambal Hijau. Tersedia Nasi Putih (5k), Nasi Merah (6k), Tempe/Tahu (2k), Telur Ceplok/Kulit/Usus Goreng (4k).",
+        items: [
+          { name: "Ayam Bakar / Goreng / Serundeng / Pecak Ayam", price: 19000, recommended: true },
+          { name: "Pecak Lele / Pecel Lele", price: 16000, recommended: true },
+          { name: "Ayam Mentega / Saus Tiram / Bumbu Kacang / Komoh", price: 19000, recommended: false },
+          { name: "Paru Goreng + Tempe", price: 20000, recommended: false },
+          { name: "Sayur Asem", price: 6000, recommended: false },
+          { name: "3T (Telur + Tahu + Tempe)", price: 5000, recommended: false },
+          { name: "Telur Dadar / Telur Serundeng", price: 5000, recommended: false },
+          { name: "Nasi Putih (5k) / Nasi Merah (6k)", price: 5000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-f2",
+        faculty: "fasilkom",
+        booth: "F2",
+        name: "Masakan Jepang Masjep",
+        contactName: "Masjep",
+        wa: "6287860259511",
+        category: "LAUK",
+        emoji: "🍱",
+        cardGradient: "from-red-100 to-amber-100",
+        notes: "Semua paket sudah termasuk Nasi! Pilihan Saus: Asam Manis, Lada Hitam, Barbeque, Gurih.",
+        items: [
+          { name: "Chicken Katsu (+ Nasi)", price: 17000, recommended: true },
+          { name: "Chicken Gordon Blue (+ Nasi)", price: 18000, recommended: true },
+          { name: "Beef Gordon Blue (+ Nasi)", price: 18000, recommended: false },
+          { name: "Beef Katsu (+ Nasi)", price: 17000, recommended: false },
+          { name: "Chicken Steak (+ Nasi)", price: 17000, recommended: false },
+          { name: "Chicken / Tuna / Udang / Cumi Spicy (+ Nasi)", price: 17000, recommended: false },
+          { name: "Sosis Balut Ayam (+ Nasi)", price: 17000, recommended: false },
+          { name: "Fried Chicken (+ Nasi)", price: 16000, recommended: false },
+          { name: "Ayam Geprek (+ Nasi)", price: 16000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-f4",
+        faculty: "fasilkom",
+        booth: "F4",
+        name: "Bubur Ayam & Mie Ayam Fasilkom",
+        contactName: "Stan F4 Pacil",
+        wa: "6288213993712",
+        category: "MIE",
+        emoji: "🍝",
+        cardGradient: "from-yellow-100 to-orange-100",
+        notes: "Varian Bubur: Abon, Manado, Pontianak, Kuah Kecap, Kuah Kuning. Toppings tambahan: Telur Rebus (+5k), Keju (+2k).",
+        items: [
+          { name: "Bubur Ayam (Abon/Manado/Pontianak/Kecap/Kuning)", price: 13000, recommended: true },
+          { name: "Mie Ayam / Yamin Bakso", price: 17000, recommended: true },
+          { name: "Mie Slebew Jebew Bakso", price: 19000, recommended: true },
+          { name: "Mie Ayam / Yamin Polos", price: 13000, recommended: false },
+          { name: "Mie Ayam / Yamin Pangsit", price: 16000, recommended: false },
+          { name: "Mie Ayam / Yamin Jamur Enoki", price: 19000, recommended: false },
+          { name: "Mie Ayam / Yamin Komplit / Jumbo", price: 20000, recommended: false },
+          { name: "Mie Slebew Jebew Polos", price: 15000, recommended: false },
+          { name: "Mie Slebew Jebew Pangsit", price: 18000, recommended: false },
+          { name: "Mie Slebew Jebew Komplit", price: 23000, recommended: false },
+        ],
+      },
+      {
+        id: "fmipa-1",
+        faculty: "fmipa",
+        booth: "M1",
+        name: "Ayam Penyet & Soto Mie KFMIPA",
+        contactName: "Mas Agung MIPA",
+        wa: "6281211112222",
+        category: "LAUK",
+        emoji: "🍗",
+        cardGradient: "from-sky-100 to-blue-100",
+        notes: "Menu andalan anak Matematika, Fisika, Kimia, Biologi. Sambal korek pedas nampol!",
+        items: [
+          { name: "Ayam Penyet Mas Agung + Nasi", price: 16000, recommended: true },
+          { name: "Soto Mie Bogor Risol Daging", price: 15000, recommended: true },
+          { name: "Nasi Goreng Gila FMIPA", price: 15000, recommended: false },
+          { name: "Es Teh Kampul & Lemon Tea", price: 5000, recommended: false },
+        ],
+      },
+      {
+        id: "ft-1",
+        faculty: "ft",
+        booth: "DLS-1",
+        name: "Kuliner Legendaris Dallas FT",
+        contactName: "Warung Dallas",
+        wa: "6281233334444",
+        category: "LAUK",
+        emoji: "⚙️",
+        cardGradient: "from-indigo-100 to-purple-100",
+        notes: "Porsi mengenyangkan khas Kantin Dallas Fakultas Teknik UI.",
+        items: [
+          { name: "Ayam Kalasan Dallas + Nasi", price: 17000, recommended: true },
+          { name: "Mie Yamin Bakso Teknis", price: 16000, recommended: true },
+          { name: "Nasi Telur Pontianak", price: 12000, recommended: false },
+          { name: "Es Jeruk Peras Murni", price: 6000, recommended: false },
+        ],
+      },
+      {
+        id: "fib-1",
+        faculty: "fib",
+        booth: "KS-1",
+        name: "Kantin Sastra (Kansat) Corner",
+        contactName: "Kansat FIB",
+        wa: "6281255556666",
+        category: "MIE",
+        emoji: "🎭",
+        cardGradient: "from-amber-100 to-emerald-100",
+        notes: "Suasana rindang di FIB dengan menu khas nusantara yang ramah di kantong.",
+        items: [
+          { name: "Soto Betawi Kansat + Nasi", price: 18000, recommended: true },
+          { name: "Gado-Gado Siram Lontong", price: 14000, recommended: true },
+          { name: "Batagor Bandung Bumbu Kacang", price: 12000, recommended: false },
+          { name: "Es Doger & Cendol Segar", price: 8000, recommended: false },
+        ],
+      },
+      {
+        id: "feb-1",
+        faculty: "feb",
+        booth: "KNG-1",
+        name: "Kantin Kuning FEB Kitchen",
+        contactName: "Kantin Kuning",
+        wa: "6281277778888",
+        category: "SNACK",
+        emoji: "📊",
+        cardGradient: "from-yellow-100 to-lime-100",
+        notes: "Cocok buat nugas kelompok sambil ngopi gula aren atau makan siang cepat.",
+        items: [
+          { name: "Nasi Hainan Ayam Panggang", price: 20000, recommended: true },
+          { name: "Kopi Susu Gula Aren FEB", price: 12000, recommended: true },
+          { name: "Dimsum Platter Mix", price: 15000, recommended: false },
+        ],
+      },
+    ];
+
+    const PACIL_MAP_LAYOUT = [
+      { code: "F1", type: "empty" },
+      { code: "E1", type: "empty" },
+      { code: "D1", tenantId: "pacil-d1" },
+      { code: "C1", tenantId: "pacil-c1" },
+      { code: "B1", tenantId: "pacil-b1" },
+      { code: "A1", tenantId: "pacil-a1" },
+      { code: "F2", tenantId: "pacil-f2" },
+      { code: "E2", tenantId: "pacil-e2" },
+      { code: "D2", tenantId: "pacil-d2" },
+      { code: "C2", tenantId: "pacil-c2" },
+      { code: "B2", tenantId: "pacil-b2" },
+      { code: "A2", type: "empty" },
+      { code: "F3", type: "empty" },
+      { code: "E3", tenantId: "pacil-e3" },
+      { code: "D3", tenantId: "pacil-d3" },
+      { code: "C3", tenantId: "pacil-c3" },
+      { code: "B3", type: "empty" },
+      { code: "A3", type: "empty" },
+      { code: "F4", tenantId: "pacil-f4" },
+      { code: "E4", tenantId: "pacil-e4" },
+      { code: "D4", type: "empty" },
+      { code: "C4", tenantId: "pacil-c4" },
+      { code: "B4", type: "empty" },
+      { code: "A4", type: "empty" },
+      { code: "AREA", type: "walkway", label: "Meja Makan" },
+      { code: "AREA", type: "walkway", label: "Meja Makan" },
+      { code: "AREA", type: "walkway", label: "Meja Makan" },
+      { code: "AREA", type: "walkway", label: "Meja Makan" },
+      { code: "B5", type: "empty" },
+      { code: "AREA", type: "walkway", label: "Kasir / Pintu" },
+    ];
+
+    const STORAGE_KEY = "makandiui_v2_data";
+
+    let appData = {
+      canteens: [],
+      tenants: [],
+    };
+
+    const uiState = {
+      selectedFaculty: "ALL",
+      selectedBooth: null,
+      quickFilter: "ALL",
+      searchQuery: "",
+      onlySaved: false,
+      savedTenantIds: ["pacil-a1", "pacil-e2", "pacil-c4"],
+      denahCollapsed: false,
+      gachaBudget: "ALL",
+      gachaWinner: null,
+      activeTenantId: null,
+      waCart: {},
+      activeCrowdCanteenId: null,
+    };
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.canteens && parsed.tenants) {
+            appData = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("Gagal memuat storage lokal, memakai data default.", e);
+      }
+      appData = {
+        canteens: JSON.parse(JSON.stringify(DEFAULT_CANTEENS)),
+        tenants: JSON.parse(JSON.stringify(DEFAULT_TENANTS)),
+      };
+    }
+
+    function saveDatabase() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.warn("Gagal menyimpan ke localStorage:", e);
+      }
+    }
+
+    function copyToClipboardSafe(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadDatabase();
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+      updateSmartGreeting();
+      updateSavedCounter();
+      renderPacilBoothMap();
+      renderCanteens();
+      applyFilters();
+    });
+
+    function updateSmartGreeting() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("liveClock").textContent = `${String(h).padStart(2, "0")}:${m} WIB`;
+
+      const phaseEl = document.getElementById("timePhaseLabel");
+      const greetEl = document.getElementById("contextualGreeting");
+
+      if (h >= 6 && h < 11) {
+        phaseEl.textContent = "Jam Sarapan Kuliah Pagi";
+        greetEl.textContent = "Pagi! Udah sarapan sebelum kelas? 🍳";
+      } else if (h >= 11 && h < 15) {
+        phaseEl.textContent = "Jam Makan Siang Kampus";
+        greetEl.textContent = "Waktunya isi bensin, Anak UI! 🍱";
+      } else if (h >= 15 && h < 18) {
+        phaseEl.textContent = "Jam Nugas & Ngemil Sore";
+        greetEl.textContent = "Nugas sore butuh yang seger-seger! 🧋";
+      } else {
+        phaseEl.textContent = "Katalog Kantin UI";
+        greetEl.textContent = "Cek menu favorit kantin UI buat besok! 🍜";
+      }
+    }
+
+    function renderPacilBoothMap() {
+      const grid = document.getElementById("pacilBoothMapGrid");
+      grid.innerHTML = PACIL_MAP_LAYOUT.map((cell) => {
+        if (cell.type === "walkway") {
+          return `
+            <div class="border border-dashed border-ink/25 bg-white/50 rounded-xl p-2 flex items-center justify-center text-[10px] font-bold text-slate-400 select-none">
+              ${cell.label}
+            </div>
+          `;
+        }
+
+        if (cell.type === "empty") {
+          return `
+            <div class="border border-ink/20 bg-slate-100/80 rounded-xl p-2 flex flex-col items-center justify-center text-slate-400 select-none min-h-[64px]">
+              <span class="text-xs font-extrabold">${cell.code}</span>
+              <span class="text-[9px]">Kosong / Non-Food</span>
+            </div>
+          `;
+        }
+
+        const tenant = appData.tenants.find((t) => t.id === cell.tenantId);
+        if (!tenant) return "";
+
+        const isSelected = uiState.selectedBooth === cell.code;
+        let bgClass = "bg-makara/45 hover:bg-makara";
+        if (tenant.category === "DRINK") bgClass = "bg-mint/30 hover:bg-mint/60";
+        else if (tenant.category === "SNACK" || tenant.category === "MIE") bgClass = "bg-orange-200/70 hover:bg-orange-200";
+
+        if (isSelected) {
+          bgClass = "bg-sunset text-white ring-2 ring-ink scale-[1.03]";
+        }
+
+        return `
+          <button type="button" onclick="selectBoothFilter('${cell.code}')"
+            class="border-2 border-ink ${bgClass} rounded-xl p-2 text-left flex flex-col justify-between min-h-[68px] shadow-neo-sm transition-all group">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-extrabold ${isSelected ? "bg-ink text-makara" : "bg-white text-ink"} border border-ink px-1.5 py-0.5 rounded">
+                ${cell.code}
+              </span>
+              <span class="text-sm">${tenant.emoji}</span>
+            </div>
+            <span class="text-[11px] font-bold leading-tight line-clamp-2 mt-1 ${isSelected ? "text-white" : "text-ink"}">
+              ${tenant.name}
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectBoothFilter(boothCode) {
+      if (!boothCode || uiState.selectedBooth === boothCode) {
+        uiState.selectedBooth = null;
+      } else {
+        uiState.selectedBooth = boothCode;
+        uiState.selectedFaculty = "fasilkom";
+        document.getElementById("facultySelect").value = "fasilkom";
+      }
+
+      const clearBtn = document.getElementById("clearBoothBtn");
+      if (uiState.selectedBooth) {
+        clearBtn.classList.remove("hidden");
+        document.getElementById("activeBoothLabel").textContent = uiState.selectedBooth;
+        showToast(`Menampilkan Stan ${uiState.selectedBooth} Kantin Fasilkom`);
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+
+      renderPacilBoothMap();
+      renderCanteens();
+      applyFilters();
+    }
+
+    function toggleDenahCollapse() {
+      uiState.denahCollapsed = !uiState.denahCollapsed;
+      const wrapper = document.getElementById("denahGridWrapper");
+      const btn = document.getElementById("collapseDenahBtn");
+      wrapper.classList.toggle("hidden", uiState.denahCollapsed);
+      btn.textContent = uiState.denahCollapsed ? "Tampilkan Denah" : "Sembunyikan Denah";
+    }
+
+    function toggleDenahSection() {
+      const sec = document.getElementById("denahFasilkomSection");
+      uiState.denahCollapsed = false;
+      document.getElementById("denahGridWrapper").classList.remove("hidden");
+      document.getElementById("collapseDenahBtn").textContent = "Sembunyikan Denah";
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderCanteens() {
+      const container = document.getElementById("canteensContainer");
+      const openCount = appData.canteens.filter((c) => c.status !== "CLOSED").length;
+      document.getElementById("openCanteenCounter").textContent = `${openCount} Kantin Buka`;
+
+      container.innerHTML = appData.canteens.map((canteen) => {
+        const isSelected = uiState.selectedFaculty === canteen.id;
+        const tenantCount = appData.tenants.filter((t) => t.faculty === canteen.id).length;
+
+        let statusBadge = "";
+        if (canteen.status === "OPEN") {
+          statusBadge = '<span class="bg-mint text-ink border border-ink px-2 py-0.5 rounded-full text-[11px] font-extrabold">🟢 BUKA</span>';
+        } else if (canteen.status === "CLOSING_SOON") {
+          statusBadge = '<span class="bg-makara text-ink border border-ink px-2 py-0.5 rounded-full text-[11px] font-extrabold">🟡 SEGERA TUTUP</span>';
+        } else {
+          statusBadge = '<span class="bg-coral text-white border border-ink px-2 py-0.5 rounded-full text-[11px] font-extrabold">🔴 TUTUP</span>';
+        }
+
+        let barColor = "bg-mint";
+        if (canteen.crowdPercent >= 75) barColor = "bg-coral";
+        else if (canteen.crowdPercent >= 50) barColor = "bg-makara";
+
+        return `
+          <div onclick="selectCanteenCard('${canteen.id}')"
+            class="min-w-[265px] sm:min-w-[285px] neo-card ${isSelected ? "bg-makara/30 ring-2 ring-sunset" : "bg-white"} rounded-2xl p-4 flex flex-col justify-between cursor-pointer ${canteen.status === "CLOSED" ? "opacity-75" : ""}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                ${statusBadge}
+                <span class="text-[11px] font-bold text-slate-500">🕒 ${canteen.hours}</span>
+              </div>
+              <h3 class="font-display font-extrabold text-base text-ink leading-snug">
+                ${canteen.name}
+              </h3>
+              <p class="text-xs text-slate-600 font-medium mt-0.5">
+                ${canteen.id === "fasilkom" ? `${tenantCount} Stan Terdaftar` : `${canteen.tenantsCount} Tenant`} • ${canteen.area}
+              </p>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-ink/10 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span>👥 Situasi: ${canteen.status === "CLOSED" ? "Tutup" : canteen.crowd}</span>
+                ${canteen.status !== "CLOSED" ? `
+                  <button type="button" onclick="event.stopPropagation(); openCrowdModal('${canteen.id}')" class="text-sunset underline hover:text-ink">
+                    ✏️ Update
+                  </button>
+                ` : ""}
+              </div>
+              <div class="w-full h-2 bg-cream border border-ink rounded-full overflow-hidden">
+                <div class="h-full ${canteen.status === "CLOSED" ? "bg-slate-300" : barColor} transition-all duration-300" style="width: ${canteen.status === "CLOSED" ? 0 : canteen.crowdPercent}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectCanteenCard(facultyId) {
+      uiState.selectedBooth = null;
+      document.getElementById("clearBoothBtn").classList.add("hidden");
+      renderPacilBoothMap();
+
+      if (uiState.selectedFaculty === facultyId) {
+        uiState.selectedFaculty = "ALL";
+      } else {
+        uiState.selectedFaculty = facultyId;
+      }
+      document.getElementById("facultySelect").value = uiState.selectedFaculty;
+      renderCanteens();
+      applyFilters();
+    }
+
+    function handleFacultyChange(val) {
+      uiState.selectedFaculty = val;
+      uiState.selectedBooth = null;
+      document.getElementById("clearBoothBtn").classList.add("hidden");
+      renderPacilBoothMap();
+      renderCanteens();
+      applyFilters();
+    }
+
+    function toggleQuickFilter(key) {
+      uiState.quickFilter = key;
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        if (btn.dataset.filter === key) {
+          btn.classList.remove("bg-white", "text-ink");
+          btn.classList.add("bg-ink", "text-white");
+        } else {
+          btn.classList.remove("bg-ink", "text-white");
+          btn.classList.add("bg-white", "text-ink");
+        }
+      });
+      applyFilters();
+    }
+
+    function toggleSavedFilter() {
+      uiState.onlySaved = !uiState.onlySaved;
+      const btn = document.getElementById("savedToggleBtn");
+      const icon = document.getElementById("savedHeartIcon");
+      if (uiState.onlySaved) {
+        btn.classList.remove("bg-white");
+        btn.classList.add("bg-coral", "text-white");
+        icon.textContent = "❤️";
+        showToast("Menampilkan stan favorit tersimpan ❤️");
+      } else {
+        btn.classList.remove("bg-coral", "text-white");
+        btn.classList.add("bg-white");
+        icon.textContent = "🤍";
+      }
+      applyFilters();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      uiState.selectedFaculty = "ALL";
+      uiState.selectedBooth = null;
+      uiState.quickFilter = "ALL";
+      uiState.searchQuery = "";
+      uiState.onlySaved = false;
+
+      document.getElementById("facultySelect").value = "ALL";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearBoothBtn").classList.add("hidden");
+
+      const savedBtn = document.getElementById("savedToggleBtn");
+      savedBtn.classList.remove("bg-coral", "text-white");
+      savedBtn.classList.add("bg-white");
+      document.getElementById("savedHeartIcon").textContent = "🤍";
+
+      renderPacilBoothMap();
+      renderCanteens();
+      toggleQuickFilter("ALL");
+    }
+
+    function applyFilters() {
+      const input = document.getElementById("searchInput");
+      uiState.searchQuery = input.value.trim().toLowerCase();
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", uiState.searchQuery.length === 0);
+
+      const filteredTenants = appData.tenants.filter((tenant) => {
+        const canteen = appData.canteens.find((c) => c.id === tenant.faculty);
+        const isCanteenOpen = canteen ? canteen.status !== "CLOSED" : true;
+
+        if (uiState.selectedFaculty !== "ALL" && tenant.faculty !== uiState.selectedFaculty) {
+          return false;
+        }
+
+        if (uiState.selectedBooth && tenant.booth.toLowerCase() !== uiState.selectedBooth.toLowerCase()) {
+          return false;
+        }
+
+        if (uiState.onlySaved && !uiState.savedTenantIds.includes(tenant.id)) {
+          return false;
+        }
+
+        if (uiState.quickFilter === "OPEN" && !isCanteenOpen) return false;
+        if (uiState.quickFilter === "RECOMMENDED" && !tenant.items.some((i) => i.recommended)) return false;
+        if (uiState.quickFilter === "CHEAP" && !tenant.items.some((i) => i.price <= 15000)) return false;
+        if (uiState.quickFilter === "LAUK" && tenant.category !== "LAUK") return false;
+        if (uiState.quickFilter === "MIE" && tenant.category !== "MIE") return false;
+        if (uiState.quickFilter === "SNACK" && tenant.category !== "SNACK") return false;
+        if (uiState.quickFilter === "DRINK" && tenant.category !== "DRINK") return false;
+
+        if (uiState.searchQuery) {
+          const itemsText = tenant.items.map((i) => i.name).join(" ");
+          const blob = `${tenant.booth} ${tenant.name} ${tenant.contactName} ${tenant.faculty} ${tenant.notes} ${itemsText}`.toLowerCase();
+          if (!blob.includes(uiState.searchQuery)) return false;
+        }
+
+        return true;
+      });
+
+      filteredTenants.sort((a, b) => {
+        const cA = appData.canteens.find((c) => c.id === a.faculty);
+        const cB = appData.canteens.find((c) => c.id === b.faculty);
+        const openA = cA && cA.status !== "CLOSED" ? 0 : 1;
+        const openB = cB && cB.status !== "CLOSED" ? 0 : 1;
+        return openA - openB;
+      });
+
+      const isFiltered =
+        uiState.selectedFaculty !== "ALL" ||
+        uiState.selectedBooth !== null ||
+        uiState.quickFilter !== "ALL" ||
+        uiState.searchQuery !== "" ||
+        uiState.onlySaved;
+      document.getElementById("resetFiltersBtn").classList.toggle("hidden", !isFiltered);
+
+      renderMenuGrid(filteredTenants);
+    }
+
+    function renderMenuGrid(tenants) {
+      const grid = document.getElementById("menuGrid");
+      const empty = document.getElementById("emptyState");
+      const subtitle = document.getElementById("menuResultSubtitle");
+
+      if (tenants.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        subtitle.textContent = "0 stan ditemukan";
+        return;
+      }
+
+      empty.classList.add("hidden");
+      const totalItemsCount = tenants.reduce((acc, t) => acc + t.items.length, 0);
+      subtitle.textContent = `Menampilkan ${tenants.length} stan / tenant (${totalItemsCount} pilihan menu)`;
+
+      grid.innerHTML = tenants.map((tenant) => {
+        const canteen = appData.canteens.find((c) => c.id === tenant.faculty);
+        const isClosed = canteen && canteen.status === "CLOSED";
+        const isSaved = uiState.savedTenantIds.includes(tenant.id);
+
+        const prices = tenant.items.map((i) => i.price);
+        const minP = Math.min(...prices);
+        const maxP = Math.max(...prices);
+        const priceRangeStr = minP === maxP
+          ? `Rp${(minP / 1000).toFixed(0)}rb`
+          : `Rp${(minP / 1000).toFixed(0)}rb – ${(maxP / 1000).toFixed(0)}rb`;
+
+        let previewItems = [...tenant.items];
+        if (uiState.searchQuery) {
+          const matched = previewItems.filter((i) => i.name.toLowerCase().includes(uiState.searchQuery));
+          if (matched.length > 0) previewItems = matched;
+        } else {
+          previewItems.sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0));
+        }
+        const shownItems = previewItems.slice(0, 3);
+        const remainingCount = tenant.items.length - shownItems.length;
+
+        let statusPill = '<span class="bg-mint text-ink border border-ink px-2 py-0.5 rounded-full text-[10px] font-extrabold">🟢 Buka</span>';
+        if (canteen && canteen.status === "CLOSING_SOON") {
+          statusPill = '<span class="bg-makara text-ink border border-ink px-2 py-0.5 rounded-full text-[10px] font-extrabold">🟡 Mau Tutup</span>';
+        } else if (isClosed) {
+          statusPill = '<span class="bg-coral text-white border border-ink px-2 py-0.5 rounded-full text-[10px] font-extrabold">🔴 Tutup</span>';
+        }
+
+        return `
+          <article onclick="openTenantModal('${tenant.id}')"
+            class="neo-card bg-white rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer group ${isClosed ? "opacity-75 grayscale-[30%]" : ""}">
+            <div>
+              <div class="bg-gradient-to-br ${tenant.cardGradient} h-32 border-b-2 border-ink p-3.5 relative flex items-center justify-between overflow-hidden">
+                <div class="z-10 flex flex-col justify-between h-full">
+                  <div class="flex items-center gap-1.5">
+                    <span class="bg-ink text-makara px-2.5 py-0.5 rounded-lg text-xs font-extrabold shadow-neo-sm">
+                      STAN ${tenant.booth}
+                    </span>
+                    <span class="bg-white border border-ink px-2 py-0.5 rounded-full text-[10px] font-extrabold">
+                      ${canteen ? canteen.shortName : tenant.faculty.toUpperCase()}
+                    </span>
+                  </div>
+                  <div class="bg-makara border-2 border-ink px-2.5 py-0.5 rounded-lg font-display font-extrabold text-xs shadow-neo-sm w-fit">
+                    ${priceRangeStr}
+                  </div>
+                </div>
+
+                <div class="relative flex items-center justify-center w-20 h-20">
+                  <svg viewBox="0 0 100 100" class="w-20 h-20 text-white/75 group-hover:rotate-12 transition-transform duration-300">
+                    <circle cx="50" cy="50" r="44" fill="currentColor" stroke="#1E293B" stroke-width="3" stroke-dasharray="8 6" />
+                  </svg>
+                  <span class="text-4xl absolute select-none group-hover:scale-110 transition-transform">${tenant.emoji}</span>
+                </div>
+
+                <button type="button" onclick="event.stopPropagation(); toggleSaveTenant('${tenant.id}')"
+                  class="absolute top-3 right-3 w-8 h-8 bg-white border-2 border-ink rounded-xl flex items-center justify-center shadow-neo-sm hover:scale-105 transition-transform"
+                  title="Simpan Stan Favorit">
+                  <span class="text-xs">${isSaved ? "❤️" : "🤍"}</span>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-bold text-slate-500">CP: ${tenant.contactName}</span>
+                    ${statusPill}
+                  </div>
+                  <h3 class="font-display font-extrabold text-lg text-ink leading-snug group-hover:text-sunset transition-colors">
+                    ${tenant.name}
+                  </h3>
+                </div>
+
+                <div class="bg-cream border border-ink/20 rounded-xl p-2.5 space-y-1.5">
+                  ${shownItems.map((item) => `
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-medium text-ink truncate">
+                        ${item.recommended ? "⭐ " : "• "}${item.name}
+                      </span>
+                      <span class="font-extrabold text-sunset shrink-0">
+                        ${(item.price / 1000).toFixed(0)}k
+                      </span>
+                    </div>
+                  `).join("")}
+                  ${remainingCount > 0 ? `
+                    <div class="text-[11px] font-bold text-slate-500 pt-1 border-t border-ink/10 text-center">
+                      + ${remainingCount} menu lainnya di stan ini →
+                    </div>
+                  ` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="px-4 pb-4 pt-1 flex items-center gap-2">
+              <button type="button" class="flex-1 neo-btn bg-makara/60 group-hover:bg-makara text-ink py-2 px-3 rounded-xl text-xs font-extrabold text-center">
+                Lihat Semua Menu (${tenant.items.length})
+              </button>
+              <a href="https://wa.me/${tenant.wa}?text=${encodeURIComponent(`Halo ${tenant.contactName} (Stan ${tenant.booth} Kantin UI), mau tanya menu yang ready hari ini ya!`)}"
+                 target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                 class="neo-btn bg-mint text-ink py-2 px-3 rounded-xl text-xs font-extrabold flex items-center gap-1"
+                 title="Chat WhatsApp Tenant">
+                <span>💬</span> WA
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleSaveTenant(tenantId) {
+      const idx = uiState.savedTenantIds.indexOf(tenantId);
+      if (idx > -1) {
+        uiState.savedTenantIds.splice(idx, 1);
+        showToast("Dihapus dari favorit");
+      } else {
+        uiState.savedTenantIds.push(tenantId);
+        showToast("Stan disimpan ke favorit! ❤️");
+      }
+      updateSavedCounter();
+      applyFilters();
+    }
+
+    function updateSavedCounter() {
+      document.getElementById("savedCount").textContent = uiState.savedTenantIds.length;
+    }
+
+    function openTenantModal(tenantId) {
+      const tenant = appData.tenants.find((t) => t.id === tenantId);
+      if (!tenant) return;
+
+      uiState.activeTenantId = tenantId;
+      uiState.waCart = {};
+
+      const canteen = appData.canteens.find((c) => c.id === tenant.faculty);
+
+      document.getElementById("tenantModalEmoji").textContent = tenant.emoji;
+      document.getElementById("tenantModalBooth").textContent = `STAN ${tenant.booth}`;
+      document.getElementById("tenantModalFaculty").textContent = canteen ? canteen.name : tenant.faculty.toUpperCase();
+      document.getElementById("tenantModalName").textContent = tenant.name;
+      document.getElementById("tenantModalMeta").textContent = `Jam buka: ${canteen ? canteen.hours : "08.00 - 17.00"} WIB • CP: +${tenant.wa} (${tenant.contactName})`;
+
+      const statusEl = document.getElementById("tenantModalStatus");
+      if (canteen && canteen.status === "CLOSED") {
+        statusEl.className = "bg-coral text-white border border-ink px-2.5 py-0.5 rounded-full text-xs font-extrabold";
+        statusEl.textContent = "🔴 Tutup";
+      } else if (canteen && canteen.status === "CLOSING_SOON") {
+        statusEl.className = "bg-white text-ink border border-ink px-2.5 py-0.5 rounded-full text-xs font-extrabold";
+        statusEl.textContent = "🟡 Segera Tutup";
+      } else {
+        statusEl.className = "bg-mint text-ink border border-ink px-2.5 py-0.5 rounded-full text-xs font-extrabold";
+        statusEl.textContent = "🟢 Buka";
+      }
+
+      document.getElementById("tenantModalNotesBox").innerHTML = `
+        <strong class="text-ink">💡 Info &amp; Pilihan Varian/Topping:</strong> ${tenant.notes}
+      `;
+      document.getElementById("tenantItemCount").textContent = `${tenant.items.length} Menu`;
+      document.getElementById("waBuyerNote").value = "";
+      document.getElementById("waBuyerNote").oninput = updateWaCartUI;
+
+      renderTenantItemsList();
+      updateWaCartUI();
+
+      const modal = document.getElementById("tenantModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function renderTenantItemsList() {
+      const tenant = appData.tenants.find((t) => t.id === uiState.activeTenantId);
+      if (!tenant) return;
+
+      const listEl = document.getElementById("tenantMenuList");
+      listEl.innerHTML = tenant.items.map((item, idx) => {
+        const qty = uiState.waCart[idx] || 0;
+        return `
+          <div class="bg-white border-2 border-ink/20 hover:border-ink rounded-xl p-3 flex items-center justify-between gap-3 transition-colors">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-sm text-ink">${item.name}</span>
+                ${item.recommended ? '<span class="bg-makara border border-ink px-1.5 py-0.5 rounded text-[10px] font-extrabold">⭐ Recommended</span>' : ""}
+              </div>
+              ${item.note ? `<p class="text-[11px] text-slate-500 mt-0.5">${item.note}</p>` : ""}
+              <span class="text-xs font-extrabold text-sunset mt-0.5 block">Rp${item.price.toLocaleString("id-ID")}</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${qty > 0 ? `
+                <button type="button" onclick="changeWaCartQty(${idx}, -1)" class="w-7 h-7 bg-cream border-2 border-ink rounded-lg font-extrabold text-sm flex items-center justify-center hover:bg-coral hover:text-white">-</button>
+                <span class="w-6 text-center font-extrabold text-xs">${qty}</span>
+                <button type="button" onclick="changeWaCartQty(${idx}, 1)" class="w-7 h-7 bg-makara border-2 border-ink rounded-lg font-extrabold text-sm flex items-center justify-center">+</button>
+              ` : `
+                <button type="button" onclick="changeWaCartQty(${idx}, 1)" class="neo-btn bg-cream hover:bg-makara px-3 py-1.5 rounded-lg text-xs font-extrabold">
+                  + Tambah
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeWaCartQty(itemIdx, delta) {
+      const current = uiState.waCart[itemIdx] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) delete uiState.waCart[itemIdx];
+      else uiState.waCart[itemIdx] = next;
+
+      renderTenantItemsList();
+      updateWaCartUI();
+    }
+
+    function clearWaCart() {
+      uiState.waCart = {};
+      renderTenantItemsList();
+      updateWaCartUI();
+    }
+
+    function buildWaOrderMessage() {
+      const tenant = appData.tenants.find((t) => t.id === uiState.activeTenantId);
+      if (!tenant) return "";
+
+      const entries = Object.entries(uiState.waCart);
+      const buyerNote = document.getElementById("waBuyerNote").value.trim();
+
+      if (entries.length === 0) {
+        return `Halo ${tenant.contactName} (Stan ${tenant.booth} - ${tenant.name}), saya mahasiswa UI mau tanya menu yang ready hari ini ya!`;
+      }
+
+      let total = 0;
+      const lines = entries.map(([idxStr, qty]) => {
+        const item = tenant.items[Number(idxStr)];
+        const sub = item.price * qty;
+        total += sub;
+        return `- ${item.name} (${qty}x) = Rp${sub.toLocaleString("id-ID")}`;
+      });
+
+      let msg = `Halo ${tenant.contactName} (Stan ${tenant.booth} - ${tenant.name}), saya mau pre-order via MakanDiUI:\n\n`;
+      msg += lines.join("\n");
+      msg += `\n\n*Estimasi Total: Rp${total.toLocaleString("id-ID")}*`;
+      if (buyerNote) {
+        msg += `\nCatatan: ${buyerNote}`;
+      }
+      msg += "\n\nApakah pesanannya bisa diproses? Terima kasih!";
+      return msg;
+    }
+
+    function updateWaCartUI() {
+      const tenant = appData.tenants.find((t) => t.id === uiState.activeTenantId);
+      if (!tenant) return;
+
+      const entries = Object.entries(uiState.waCart);
+      const listEl = document.getElementById("waCartItemsList");
+      const totalEl = document.getElementById("waCartTotal");
+      const waLink = document.getElementById("waDirectLink");
+
+      let total = 0;
+      if (entries.length === 0) {
+        listEl.innerHTML = '<p class="italic text-slate-400">Belum ada item dipilih. Klik tombol <strong>+ Tambah</strong> di atas atau langsung chat tenant.</p>';
+      } else {
+        listEl.innerHTML = entries.map(([idxStr, qty]) => {
+          const item = tenant.items[Number(idxStr)];
+          const sub = item.price * qty;
+          total += sub;
+          return `
+            <div class="flex items-center justify-between font-medium text-ink">
+              <span>${qty}x ${item.name}</span>
+              <span class="font-bold">Rp${sub.toLocaleString("id-ID")}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      totalEl.textContent = `Rp${total.toLocaleString("id-ID")}`;
+      const message = buildWaOrderMessage();
+      waLink.href = `https://wa.me/${tenant.wa}?text=${encodeURIComponent(message)}`;
+    }
+
+    function copyWaOrderText() {
+      const text = buildWaOrderMessage();
+      copyToClipboardSafe(text);
+      showToast("Format pesanan berhasil disalin! 📋");
+    }
+
+    function closeTenantModal() {
+      const modal = document.getElementById("tenantModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function openGachaModal() {
+      if (uiState.selectedFaculty !== "ALL") {
+        document.getElementById("gachaFacultySelect").value = uiState.selectedFaculty;
+      }
+      const modal = document.getElementById("gachaModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeGachaModal() {
+      const modal = document.getElementById("gachaModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function setGachaBudget(mode) {
+      uiState.gachaBudget = mode;
+      const allBtn = document.getElementById("budgetAllBtn");
+      const hematBtn = document.getElementById("budgetHematBtn");
+
+      if (mode === "ALL") {
+        allBtn.className = "neo-btn bg-ink text-white py-2 px-3 rounded-xl text-xs font-bold flex flex-col items-center";
+        hematBtn.className = "neo-btn bg-white text-ink py-2 px-3 rounded-xl text-xs font-bold flex flex-col items-center";
+      } else {
+        hematBtn.className = "neo-btn bg-ink text-white py-2 px-3 rounded-xl text-xs font-bold flex flex-col items-center";
+        allBtn.className = "neo-btn bg-white text-ink py-2 px-3 rounded-xl text-xs font-bold flex flex-col items-center";
+      }
+    }
+
+    function spinGacha() {
+      const targetFaculty = document.getElementById("gachaFacultySelect").value;
+
+      const candidatePool = [];
+      appData.tenants.forEach((tenant) => {
+        const canteen = appData.canteens.find((c) => c.id === tenant.faculty);
+        if (canteen && canteen.status === "CLOSED") return;
+        if (targetFaculty !== "ALL" && tenant.faculty !== targetFaculty) return;
+
+        tenant.items.forEach((item) => {
+          if (uiState.gachaBudget === "HEMAT" && item.price > 15000) return;
+          candidatePool.push({
+            tenant,
+            canteen,
+            item,
+          });
+        });
+      });
+
+      if (candidatePool.length === 0) {
+        showToast("Tidak ada menu buka yang sesuai filter gacha ini!");
+        return;
+      }
+
+      const spinBtn = document.getElementById("spinBtn");
+      const spinText = document.getElementById("spinBtnText");
+      const actionsBox = document.getElementById("gachaWinnerActions");
+      const emojiEl = document.getElementById("gachaEmoji");
+      const nameEl = document.getElementById("gachaMenuName");
+      const metaEl = document.getElementById("gachaMenuMeta");
+      const tagsEl = document.getElementById("gachaTags");
+
+      spinBtn.disabled = true;
+      spinText.textContent = "Sedang Mengacak...";
+      actionsBox.classList.add("hidden");
+      tagsEl.innerHTML = "";
+      emojiEl.classList.add("slot-spinning");
+
+      let step = 0;
+      const totalSteps = 16;
+      const timer = setInterval(() => {
+        const sample = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+        emojiEl.textContent = sample.tenant.emoji;
+        nameEl.textContent = sample.item.name;
+        metaEl.textContent = `Stan ${sample.tenant.booth} • ${sample.tenant.name} (Rp${sample.item.price.toLocaleString("id-ID")})`;
+
+        step += 1;
+        if (step >= totalSteps) {
+          clearInterval(timer);
+          emojiEl.classList.remove("slot-spinning");
+
+          const winner = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+          uiState.gachaWinner = winner;
+
+          emojiEl.textContent = winner.tenant.emoji;
+          nameEl.textContent = `🎉 ${winner.item.name}`;
+          metaEl.innerHTML = `<strong class="text-sunset">Stan ${winner.tenant.booth} • ${winner.tenant.name}</strong><br>Harga: <strong>Rp${winner.item.price.toLocaleString("id-ID")}</strong> (${winner.canteen ? winner.canteen.shortName : ""})`;
+
+          tagsEl.innerHTML = `
+            <span class="bg-mint border border-ink px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">🟢 Buka Sekarang</span>
+            ${winner.item.recommended ? '<span class="bg-makara border border-ink px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">⭐ Recommended</span>' : ""}
+          `;
+
+          const waText = `Halo ${winner.tenant.contactName} (Stan ${winner.tenant.booth} - ${winner.tenant.name}), saya mau pesan *${winner.item.name}* (Rp${winner.item.price.toLocaleString("id-ID")}) lewat MakanDiUI!`;
+          document.getElementById("gachaWaBtn").href = `https://wa.me/${winner.tenant.wa}?text=${encodeURIComponent(waText)}`;
+
+          spinBtn.disabled = false;
+          spinText.textContent = "Putar Ulang!";
+          actionsBox.classList.remove("hidden");
+        }
+      }, 80);
+    }
+
+    function openGachaWinnerTenant() {
+      if (!uiState.gachaWinner) return;
+      closeGachaModal();
+      openTenantModal(uiState.gachaWinner.tenant.id);
+    }
+
+    function openCrowdModal(canteenId) {
+      const canteen = appData.canteens.find((c) => c.id === canteenId);
+      if (!canteen) return;
+      uiState.activeCrowdCanteenId = canteenId;
+      document.getElementById("crowdModalSubtitle").textContent = `Lagi di ${canteen.name}? Pilih kondisi keramaian sekarang:`;
+
+      const modal = document.getElementById("crowdModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCrowdModal() {
+      const modal = document.getElementById("crowdModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function submitCrowdStatus(label, percent) {
+      const canteen = appData.canteens.find((c) => c.id === uiState.activeCrowdCanteenId);
+      if (canteen) {
+        canteen.crowd = label;
+        canteen.crowdPercent = percent;
+        saveDatabase();
+        renderCanteens();
+        showToast(`Situasi ${canteen.shortName} diperbarui jadi "${label}" 🙌`);
+      }
+      closeCrowdModal();
+    }
+
+    function openAdminModal() {
+      const canteenListEl = document.getElementById("adminCanteenList");
+      canteenListEl.innerHTML = appData.canteens.map((c) => `
+        <div class="bg-white border-2 border-ink rounded-xl p-3 flex items-center justify-between gap-2">
+          <span class="font-bold text-ink truncate">${c.shortName}</span>
+          <select onchange="updateCanteenStatus('${c.id}', this.value)"
+            class="bg-cream border border-ink rounded-lg px-2 py-1 text-xs font-extrabold cursor-pointer">
+            <option value="OPEN" ${c.status === "OPEN" ? "selected" : ""}>🟢 Buka</option>
+            <option value="CLOSING_SOON" ${c.status === "CLOSING_SOON" ? "selected" : ""}>🟡 Segera Tutup</option>
+            <option value="CLOSED" ${c.status === "CLOSED" ? "selected" : ""}>🔴 Tutup</option>
+          </select>
+        </div>
+      `).join("");
+
+      const tenantSelect = document.getElementById("newMenuTenantSelect");
+      tenantSelect.innerHTML = appData.tenants.map((t) => `
+        <option value="${t.id}">[${t.faculty.toUpperCase()} - Stan ${t.booth}] ${t.name}</option>
+      `).join("");
+
+      const modal = document.getElementById("adminModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById("adminModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function updateCanteenStatus(canteenId, newStatus) {
+      const canteen = appData.canteens.find((c) => c.id === canteenId);
+      if (canteen) {
+        canteen.status = newStatus;
+        saveDatabase();
+        renderCanteens();
+        applyFilters();
+        showToast(`Status ${canteen.shortName} diubah!`);
+      }
+    }
+
+    function handleAddMenuSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("newMenuName").value.trim();
+      const price = Number(document.getElementById("newMenuPrice").value);
+      const tenantId = document.getElementById("newMenuTenantSelect").value;
+      const category = document.getElementById("newMenuCategory").value;
+      const recommended = document.getElementById("newMenuRecommended").checked;
+
+      const tenant = appData.tenants.find((t) => t.id === tenantId);
+      if (!tenant || !name || !price) return;
+
+      tenant.items.unshift({
+        name,
+        price,
+        recommended,
+        note: `Kategori: ${category}`,
+      });
+
+      saveDatabase();
+      applyFilters();
+      document.getElementById("newMenuName").value = "";
+      document.getElementById("newMenuPrice").value = "";
+      showToast(`Menu "${name}" berhasil ditambahkan ke ${tenant.name}! 🎉`);
+    }
+
+    function exportDataJson() {
+      const jsonStr = JSON.stringify(appData, null, 2);
+      copyToClipboardSafe(jsonStr);
+      showToast("JSON Database berhasil disalin ke clipboard! 📋");
+    }
+
+    function resetDatabaseToDefault() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.warn("Gagal menghapus storage:", e);
+      }
+      loadDatabase();
+      renderPacilBoothMap();
+      renderCanteens();
+      applyFilters();
+      openAdminModal();
+      showToast("Database berhasil direset ke data asli E-Katalog Pacil! 🔄");
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast-enter bg-ink text-white border-2 border-makara px-4 py-2.5 rounded-xl shadow-neo text-xs sm:text-sm font-bold flex items-center gap-2";
+      toast.innerHTML = `<span>🍱</span> <span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        toast.style.transition = "all 0.2s ease";
+        setTimeout(() => toast.remove(), 220);
+      }, 2600);
+    }
+
+    window.addEventListener("click", (e) => {
+      if (e.target.id === "tenantModal") closeTenantModal();
+      if (e.target.id === "gachaModal") closeGachaModal();
+      if (e.target.id === "crowdModal") closeCrowdModal();
+      if (e.target.id === "adminModal") closeAdminModal();
+    });
+  </script>
+</body>
+</html>'''
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(clean_html)
+
+print("Lines:", len(clean_html.splitlines()))
+
+
+              
