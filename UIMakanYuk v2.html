@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html lang="id" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <title>UI Makan Yuk — Cari Menu di Semua Kantin Universitas Indonesia</title>
+  <meta name="description" content="Cari menu makanan dan minuman di semua kantin Universitas Indonesia, lengkap dengan harga dan lokasi stan." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f5efe3;
+      --paper-2: #ede5d4;
+      --card: #fffaf0;
+      --ink: #1f1b16;
+      --muted: #6e655a;
+      --faint: #a59a8b;
+      --rule: #d9cfbc;
+      --tomato: #d9472b;
+      --tomato-soft: #f8dcd2;
+      --bikun: #f2bd1d;
+      --board: #1f3a2c;
+      --board-ink: #f3ead6;
+      --ok: #2f7d4f;
+      --warn: #c07a12;
+      --off: #b8362a;
+      --serif: "Fraunces", Georgia, "Times New Roman", serif;
+      --sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .serif { font-family: var(--serif); }
+
+    /* ---------- Header ---------- */
+    .site-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0 0; }
+    .logo { font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: -.01em; text-decoration: none; color: inherit; }
+    .logo i { color: var(--tomato); font-weight: 400; }
+    .live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .live .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(47, 125, 79, .5); animation: pulse 2s infinite; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(47, 125, 79, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 125, 79, 0); } }
+
+    /* ---------- Hero ---------- */
+    .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; align-items: start; padding: 44px 0 28px; }
+    .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .headline { font-family: var(--serif); font-weight: 400; font-size: 54px; line-height: 1.04; letter-spacing: -.025em; margin: 12px 0 24px; }
+    .headline em { font-style: italic; color: var(--tomato); }
+    .rotator {
+      display: inline-block; border: 0; background: none; padding: 0;
+      font: inherit; font-style: italic; color: var(--tomato);
+      border-bottom: 3px solid var(--bikun); line-height: 1;
+      transition: opacity .25s, transform .25s;
+    }
+    .rot-line { white-space: nowrap; }
+    .rotator.out { opacity: 0; transform: translateY(8px); }
+
+    .search {
+      position: relative; display: flex; align-items: center;
+      background: var(--card); border: 1.5px solid var(--ink); border-radius: 999px;
+      box-shadow: 0 6px 0 -1px var(--ink);
+      transition: transform .12s, box-shadow .12s;
+    }
+    .search:focus-within { transform: translateY(2px); box-shadow: 0 4px 0 -1px var(--ink); }
+    .search svg { position: absolute; left: 20px; width: 20px; height: 20px; pointer-events: none; }
+    .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 16px 50px 16px 52px; font-size: 17px; }
+    .search input::placeholder { color: var(--faint); }
+    .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+    .search .clear { position: absolute; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--paper-2); font-size: 18px; line-height: 1; display: none; }
+    .search.has-value .clear { display: block; }
+
+    .suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; color: var(--muted); }
+    .chip { border: 1px solid var(--rule); background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--ink); }
+    .chip:hover { border-color: var(--ink); background: var(--card); }
+
+    /* ---------- Budget + receipt ---------- */
+    .budget { background: var(--card); border: 1px solid var(--rule); border-radius: 20px; padding: 20px 22px 22px; }
+    .budget-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .budget-label { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .budget-value { font-family: var(--serif); font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin-top: 4px; }
+    .budget-mood { font-size: 14px; color: var(--muted); min-height: 21px; }
+    .slider { width: 100%; margin: 16px 0 6px; -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--tomato) var(--fill, 100%), var(--paper-2) var(--fill, 100%)); outline: none; }
+    .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink); cursor: grab; }
+    .slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); cursor: grab; }
+    .slider:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--bikun); }
+    .slider-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .shake {
+      margin-top: 18px; width: 100%;
+      border: 0; border-radius: 14px; padding: 13px 16px;
+      background: var(--ink); color: var(--paper); font-weight: 600; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .shake:hover { background: #2d2720; }
+    .shake:disabled { opacity: .7; cursor: default; }
+    .shake .die { display: inline-block; transition: transform .5s; }
+    .shake.rolling .die { transform: rotate(720deg); }
+
+    .receipt {
+      position: relative; margin: 18px 4px 0; padding: 16px 18px 20px;
+      background: #fff; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; color: #2a2620;
+      box-shadow: 0 8px 20px rgba(31, 27, 22, .10);
+      transform: rotate(-1deg);
+      --tooth: 8px;
+      -webkit-mask: radial-gradient(circle at 50% 100%, transparent 4px, #000 4.5px) 0 100% / var(--tooth) 6px repeat-x, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 5px) no-repeat;
+              mask: radial-gradient(circle at 50% 100%, transparent 4px, #000 4.5px) 0 100% / var(--tooth) 6px repeat-x, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 5px) no-repeat;
+      animation: print .45s cubic-bezier(.2, .8, .2, 1);
+    }
+    @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+    .receipt .c { text-align: center; }
+    .receipt .row { display: flex; justify-content: space-between; gap: 12px; }
+    .receipt .hr { border-top: 1px dashed #b9b0a2; margin: 8px 0; }
+    .receipt .big { font-size: 14px; font-weight: 500; }
+    .receipt .sm { color: #7a7266; }
+    .receipt-actions { display: flex; gap: 14px; justify-content: center; margin-top: 10px; }
+    .receipt-actions .reshake { font-weight: 600; color: var(--ink); }
+    .shake-scope { margin-top: 18px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--paper-2); border-radius: 12px; padding: 3px; }
+    .seg button { border: 0; background: none; border-radius: 9px; padding: 8px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(31, 27, 22, .15); }
+    .here { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .here select { border: 1.5px solid var(--rule); border-radius: 10px; background: var(--card); padding: 5px 8px; font-size: 13px; font-weight: 600; color: var(--ink); max-width: 100%; }
+    .here .near-list { width: 100%; font-size: 12px; color: var(--faint); }
+    .shake-scope + .shake { margin-top: 12px; }
+    .receipt-actions button { border: 0; background: none; padding: 0; font-family: var(--mono); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; color: var(--tomato); }
+
+    /* ---------- Bikun route (canteen picker) ---------- */
+    .route { padding: 8px 0 4px; }
+    .route-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .route-title { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .route-note { font-size: 12px; color: var(--faint); }
+    .map-open { border: 1.5px solid var(--ink); background: var(--card); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .map-open:hover { background: var(--bikun); }
+
+    /* ---------- Peta kantin ---------- */
+    .panel.mapx { max-width: 980px; }
+    .map-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; flex: 1; }
+    .map-canvas { position: relative; min-height: 460px; background: var(--paper-2); border-right: 1px solid var(--rule); }
+    #campusMap { position: absolute; inset: 0; }
+    .map-fallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); font-size: 14px; }
+    .map-hint { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 500; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 8px 12px; font-size: 12.5px; color: var(--muted); box-shadow: 0 4px 12px rgba(31, 27, 22, .12); }
+    .map-list { overflow-y: auto; padding: 8px 0; }
+    .map-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; border: 0; background: none; text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+    .map-row:hover, .map-row.on { background: var(--paper-2); }
+    .map-row .pin { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: var(--tomato); color: #fff; font-weight: 700; }
+    .map-row .pin.nopin { background: none; border: 1.5px dashed var(--faint); color: var(--faint); }
+    .map-row .nm { font-weight: 600; font-size: 14px; }
+    .map-row .meta { font-size: 12px; color: var(--muted); }
+    .map-row .go { font-size: 12px; color: var(--tomato); font-weight: 600; }
+    .cmark { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--tomato); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: grid; place-items: center; }
+    .cmark span { transform: rotate(45deg); color: #fff; font: 700 12px var(--sans); }
+    .cmark.closed { background: #8a8378; }
+    .cmark.nodata { background: var(--card); border-color: var(--tomato); }
+    .cmark.nodata span { color: var(--tomato); }
+    .leaflet-popup-content { font-family: var(--sans); margin: 12px 14px; }
+    .leaflet-popup-content .pop-nm { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+    .leaflet-popup-content .pop-meta { font-size: 12px; color: var(--muted); margin: 2px 0 8px; }
+    .leaflet-popup-content .pop-act { display: flex; gap: 10px; }
+    .leaflet-popup-content .pop-act button, .leaflet-popup-content .pop-act a { border: 0; background: none; padding: 0; font-size: 12.5px; font-weight: 600; color: var(--tomato); text-decoration: underline; cursor: pointer; }
+    .line-scroll { overflow-x: auto; scrollbar-width: none; margin: 0 -24px; padding: 0 24px; }
+    .line-scroll::-webkit-scrollbar { display: none; }
+    .stops { position: relative; display: flex; min-width: max-content; padding: 18px 0 6px; }
+    .stops::before { content: ""; position: absolute; left: 30px; right: 30px; top: 30px; height: 6px; border-radius: 3px; background: var(--bikun); }
+    .stop {
+      position: relative; z-index: 1;
+      width: 82px; flex-shrink: 0;
+      border: 0; background: none; padding: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      text-align: center;
+    }
+    .stop .node { width: 30px; height: 30px; border-radius: 50%; background: var(--card); border: 2.5px solid var(--ink); display: flex; align-items: center; justify-content: center; transition: transform .15s; }
+    .stop .node::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+    .stop.nodata .node { border-style: dashed; border-color: var(--faint); }
+    .stop.nodata .node::after { background: transparent; }
+    .stop:hover .node { transform: scale(1.1); }
+    .stop.active .node { background: var(--tomato); border-color: var(--ink); transform: scale(1.15); }
+    .stop.active .node::after { background: var(--card); }
+    .stop .name { font-weight: 600; font-size: 13px; line-height: 1.2; }
+    .stop .meta { font-size: 11px; color: var(--muted); line-height: 1.2; }
+    .stop.nodata .name { color: var(--faint); }
+    .stop.active .name { color: var(--tomato); }
+    .bus { position: absolute; top: -2px; font-size: 18px; transition: left .5s cubic-bezier(.4, 0, .2, 1); transform: translateX(-50%) scaleX(-1); pointer-events: none; }
+
+    /* ---------- Content ---------- */
+    .block { padding: 36px 0 8px; }
+    .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1.5px solid var(--ink); }
+    .block-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 32px; letter-spacing: -.02em; line-height: 1.1; }
+    .block-head h2 em { color: var(--tomato); }
+    .block-sub { font-size: 13px; color: var(--muted); }
+    .sorter { display: inline-flex; gap: 14px; font-size: 13px; }
+    .sorter button { border: 0; background: none; padding: 0; color: var(--muted); }
+    .sorter button.on { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--bikun); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 22px 24px 2px; margin: 0 -24px; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+      border: 1.5px solid var(--rule); background: transparent; border-radius: 999px;
+      padding: 7px 14px; font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap;
+      transition: background .15s, border-color .15s;
+    }
+    .cat small { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--faint); }
+    .cat:hover:not(:disabled) { border-color: var(--ink); background: var(--card); }
+    .cat.on, .cat.on:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .cat.on small { color: var(--bikun); }
+    .cat:disabled { opacity: .4; cursor: default; }
+    .head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; user-select: none; }
+    .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .track-sw { position: relative; width: 34px; height: 20px; border-radius: 999px; background: var(--rule); transition: background .2s; flex-shrink: 0; }
+    .track-sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .2s; }
+    .switch input:checked + .track-sw { background: var(--ok); }
+    .switch input:checked + .track-sw::after { transform: translateX(14px); }
+    .switch input:focus-visible + .track-sw { outline: 2px solid var(--tomato); outline-offset: 2px; }
+    .dym { margin: -4px 0 16px; font-size: 15px; color: var(--muted); }
+    .dym button { border: 0; background: none; padding: 0; font: inherit; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 17px; color: var(--tomato); text-decoration: underline; text-decoration-color: var(--bikun); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .dym span { font-size: 12.5px; color: var(--faint); }
+    .note { margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
+
+    /* Menu lines with dotted leaders */
+    .menu-cols { columns: 2; column-gap: 48px; }
+    .entry {
+      display: block; width: 100%; break-inside: avoid;
+      border: 0; background: none; padding: 10px 8px; margin: 0 -8px; border-radius: 10px;
+      text-align: left;
+    }
+    button.entry:hover { background: var(--card); }
+    button.entry:focus-visible { outline: 2px solid var(--tomato); }
+    .entry .top { display: flex; align-items: baseline; gap: 8px; }
+    .entry .nm { font-weight: 600; font-size: 15.5px; min-width: 0; overflow-wrap: anywhere; }
+    .entry .lead { flex: 1; min-width: 16px; border-bottom: 2px dotted var(--faint); transform: translateY(-4px); }
+    .entry .pr { font-family: var(--mono); font-weight: 500; font-size: 14.5px; white-space: nowrap; }
+    .entry .where { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+    .entry.closed .nm, .entry.closed .pr { color: var(--faint); }
+    .entry .star { color: var(--tomato); font-size: 11px; font-weight: 600; letter-spacing: .03em; margin-left: 6px; white-space: nowrap; }
+    mark { background: linear-gradient(transparent 55%, rgba(242, 189, 29, .55) 55%); color: inherit; padding: 0; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--faint); }
+    .dot.open { background: var(--ok); }
+    .dot.soon { background: var(--warn); }
+    .dot.closed { background: var(--off); }
+
+    /* Specials board */
+    .board {
+      background: var(--board); color: var(--board-ink);
+      border-radius: 22px; padding: 26px 30px 22px;
+      display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px;
+    }
+    .board h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.05; letter-spacing: -.02em; }
+    .board h2 em { color: var(--bikun); }
+    .board .side p { font-size: 13px; color: rgba(243, 234, 214, .7); margin: 10px 0 0; }
+    .board .entry:hover { background: rgba(255, 255, 255, .06); }
+    .board .entry .lead { border-color: rgba(243, 234, 214, .35); }
+    .board .entry .where { color: rgba(243, 234, 214, .65); }
+    .board .entry .nm { font-family: var(--serif); font-weight: 600; font-size: 18px; }
+    .board .menu-cols { column-gap: 36px; }
+
+    /* Stall "menu book" */
+    .stalls { columns: 2; column-gap: 28px; }
+    .stall { break-inside: avoid; background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 18px 20px 12px; margin-bottom: 20px; }
+    .stall-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+    .tag { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; background: var(--ink); color: var(--paper); padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+    .stall h3 { margin: 6px 0 0; font-family: var(--serif); font-size: 22px; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; }
+    .stall .kind { font-size: 12.5px; color: var(--muted); }
+    .stall .entry { padding: 7px 8px; }
+    .stall .entry .nm { font-weight: 500; font-size: 14.5px; }
+    .stall .entry .pr { font-size: 13.5px; }
+    .stall .all { border: 0; background: none; padding: 8px 0 4px; font-size: 13px; font-weight: 600; color: var(--tomato); }
+
+    .more { display: flex; justify-content: center; margin-top: 18px; }
+    .btn { border: 1.5px solid var(--ink); background: var(--card); border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+    .btn:hover { background: var(--ink); color: var(--paper); }
+    .empty { text-align: center; padding: 48px 20px; border: 1.5px dashed var(--rule); border-radius: 20px; color: var(--muted); }
+    .empty .big { font-family: var(--serif); font-size: 26px; color: var(--ink); margin-bottom: 4px; }
+    .empty .btn { margin-top: 16px; }
+
+
+    /* ---------- Result cards ---------- */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 18px; }
+    .dcard {
+      display: flex; flex-direction: column; text-align: left;
+      width: 100%; padding: 0; overflow: hidden;
+      background: var(--card); border: 1px solid var(--rule); border-radius: 18px;
+      transition: transform .15s, box-shadow .15s, border-color .15s;
+    }
+    .dcard:hover { transform: translateY(-3px); border-color: var(--ink); box-shadow: 0 5px 0 -1px var(--ink); }
+    .dcard:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; }
+    .dcard.closed { opacity: .6; }
+    .dbadge { display: flex; flex-direction: column; gap: 1px; padding: 9px 12px 8px; border-bottom: 1px solid var(--rule); font-size: 11.5px; line-height: 1.35; }
+    .dbadge .cn { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .dbadge .bk { color: var(--muted); }
+    .dbadge .bk.na { color: var(--faint); }
+    .dimg { position: relative; aspect-ratio: 16 / 10; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .dimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dimg .ph { font-size: 44px; filter: saturate(.85); transition: transform .3s; }
+    .dcard:hover .dimg .ph { transform: scale(1.08) rotate(-4deg); }
+    .dimg.LAUK  { background: radial-gradient(circle at 30% 20%, #fbe3c4, #f1c99a); }
+    .dimg.MIE   { background: radial-gradient(circle at 30% 20%, #fdeeb8, #f2d27a); }
+    .dimg.SNACK { background: radial-gradient(circle at 30% 20%, #f9dccf, #eeb9a3); }
+    .dimg.DRINK { background: radial-gradient(circle at 30% 20%, #dcefe6, #b6dcc9); }
+    .dprice {
+      position: absolute; left: 10px; bottom: 10px;
+      background: var(--ink); color: var(--paper);
+      font-family: var(--mono); font-weight: 500; font-size: 15px;
+      padding: 4px 10px; border-radius: 999px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, .2);
+    }
+    .dstatus { position: absolute; right: 10px; top: 10px; background: rgba(255, 250, 240, .92); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .dbody { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .dtitle { font-family: var(--serif); font-weight: 600; font-size: 18px; line-height: 1.2; letter-spacing: -.01em; }
+    .dstall { font-size: 12.5px; color: var(--muted); }
+    .drate { font-size: 12.5px; font-weight: 600; }
+    .drate .n { color: var(--muted); font-weight: 400; }
+    .drate.none { color: var(--faint); font-weight: 400; }
+    .dtags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 4px; }
+    .dtag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink); }
+    .dtag.hot { background: var(--tomato-soft); color: #9c2f18; }
+    .dtag.rec { background: rgba(242, 189, 29, .3); }
+
+    /* ---------- Stall panel ---------- */
+    .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(31, 27, 22, .45); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .overlay.show { display: flex; }
+    .panel { background: var(--card); border-radius: 22px; width: 100%; max-width: 520px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(31, 27, 22, .3); }
+    .panel-head { padding: 22px 24px 14px; display: flex; gap: 12px; align-items: flex-start; border-bottom: 1.5px solid var(--ink); }
+    .panel-head h3 { margin: 8px 0 0; font-family: var(--serif); font-size: 28px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+    .panel-sub { margin-top: 6px; font-size: 13px; color: var(--muted); }
+    .x { margin-left: auto; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--rule); background: none; font-size: 18px; line-height: 1; }
+    .x:hover { border-color: var(--ink); }
+    .panel-body { padding: 8px 24px 16px; overflow-y: auto; }
+    .panel-notes { font-size: 13px; color: var(--muted); margin: 10px 0 4px; font-style: italic; }
+    .panel .entry { cursor: default; padding: 8px 8px; }
+    .panel .entry.hit { background: rgba(242, 189, 29, .22); }
+    .panel .entry.dim { opacity: .45; }
+    .panel-foot { padding: 14px 24px 18px; border-top: 1px solid var(--rule); display: flex; justify-content: flex-end; }
+
+
+    /* ---------- Simpanan / koleksi ---------- */
+    .dsave { position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+      background: rgba(255, 250, 240, .94); border: 1.5px solid var(--ink); font-size: 15px; line-height: 1; cursor: pointer; transition: transform .15s, background .15s; }
+    .dsave:hover { transform: scale(1.08); background: var(--bikun); }
+    .dsave.on { background: var(--ink); color: var(--paper); }
+    .dsave .off-ic { filter: grayscale(1); opacity: .75; }
+    .save-link { border: 0; background: none; padding: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .save-link.on { color: var(--tomato); }
+    .save-link:hover { color: var(--ink); }
+    .sv { max-width: 560px; }
+    .sv-dish { display: flex; gap: 12px; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--rule); }
+    .sv-dish .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; flex-shrink: 0; }
+    .sv-dish .nm { font-family: var(--serif); font-size: 18px; font-weight: 600; line-height: 1.2; }
+    .sv-dish .meta { font-size: 12.5px; color: var(--muted); }
+    .sv-body { overflow-y: auto; padding: 8px 0 4px; }
+    .sv-col { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; text-align: left; padding: 11px 24px; font-size: 15px; }
+    .sv-col:hover { background: var(--paper-2); }
+    .sv-col .em { font-size: 20px; width: 26px; text-align: center; }
+    .sv-col .n { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+    .sv-col .box { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--ink); display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
+    .sv-col.on .box { background: var(--ink); color: var(--paper); }
+    .sv-new { display: flex; gap: 8px; padding: 10px 24px 4px; }
+    .sv-new input { flex: 1; min-width: 0; border: 1.5px solid var(--rule); border-radius: 12px; background: var(--card); padding: 9px 12px; font-size: 14px; outline: none; }
+    .sv-new input:focus { border-color: var(--ink); }
+    .sv-emojis { display: flex; gap: 4px; padding: 6px 24px 10px; flex-wrap: wrap; }
+    .sv-emojis button { border: 1.5px solid transparent; background: none; border-radius: 8px; font-size: 18px; padding: 2px 5px; }
+    .sv-emojis button.on { border-color: var(--ink); background: var(--paper-2); }
+    .sv-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 14px 24px 12px; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
+    .sv-tab { flex-shrink: 0; border: 1.5px solid var(--rule); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; font-weight: 600; }
+    .sv-tab .n { font-family: var(--mono); font-size: 11px; color: var(--faint); margin-left: 4px; }
+    .sv-tab.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .sv-tab.on .n { color: var(--bikun); }
+    .sv-tab.add { border-style: dashed; color: var(--muted); }
+    .sv-tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 24px 4px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+    .sv-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 24px; border-bottom: 1px solid var(--rule); }
+    .sv-item.closed { opacity: .6; }
+    .sv-item.pick { background: #fff3cf; }
+    .sv-item .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; }
+    .sv-item .nm { font-weight: 600; font-size: 14.5px; line-height: 1.3; }
+    .sv-item .meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sv-item .right { display: grid; justify-items: end; gap: 4px; }
+    .sv-item .pr { font-family: var(--mono); font-size: 13.5px; }
+    .sv-item .acts { display: flex; gap: 10px; }
+    .sv-item .acts button { border: 0; background: none; padding: 0; font-size: 12px; font-weight: 600; color: var(--tomato); }
+    .sv-item .acts button.rm { color: var(--faint); }
+    .sv-empty { padding: 34px 24px; text-align: center; color: var(--muted); font-size: 14px; }
+    .sv-empty .big { font-size: 34px; margin-bottom: 6px; }
+
+    /* ---------- Paspor Kantin ---------- */
+    .head-right { display: flex; align-items: center; gap: 14px; }
+    .pass-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1.5px solid var(--ink); background: var(--card); border-radius: 999px;
+      padding: 6px 12px 6px 10px; font-size: 13px; font-weight: 600;
+    }
+    .pass-btn:hover { background: var(--ink); color: var(--paper); }
+    .pass-btn .cnt { font-family: var(--mono); font-size: 11.5px; background: var(--bikun); color: var(--ink); border-radius: 999px; padding: 0 7px; }
+    .btn-dark { background: var(--ink); color: var(--paper); }
+    .btn-dark:hover { background: #2d2720; }
+    .checkin-btn { border: 1.5px solid var(--ink); background: var(--bikun); border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+    .checkin-btn:hover { background: var(--ink); color: var(--paper); }
+    .checkin-btn.done { background: var(--card); border-color: var(--rule); color: var(--muted); cursor: default; }
+    .panel-foot { justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* review row in stall panel */
+    .rv-line { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12px; color: var(--muted); }
+    .rv-link { border: 0; background: none; padding: 0; font-size: 12px; font-weight: 600; color: var(--tomato); }
+    .rv-mine { color: var(--ink); font-weight: 600; }
+    .rv-form { margin: 8px 0 4px; padding: 10px 12px; background: var(--paper); border-radius: 12px; display: grid; gap: 8px; }
+    .stars { display: flex; gap: 2px; }
+    .stars button { border: 0; background: none; padding: 0 2px; font-size: 24px; line-height: 1; color: var(--rule); }
+    .stars button.on { color: var(--bikun); }
+    .rv-form input { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; background: var(--card); }
+    .rv-form .acts { display: flex; gap: 8px; justify-content: flex-end; }
+    .btn-sm { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 5px 14px; font-size: 13px; font-weight: 600; }
+    .btn-sm.ghost { background: none; color: var(--ink); border-color: var(--rule); }
+    .btn-sm:disabled { opacity: .45; cursor: default; }
+    .drate .mine { color: var(--tomato); font-weight: 600; }
+
+    /* passport overlay */
+    .passport { max-width: 640px; background: var(--paper); }
+    .pp-cover { background: var(--board); color: var(--board-ink); padding: 22px 24px 20px; position: relative; }
+    .pp-cover .kick { padding-right: 44px; }
+    .pp-cover .kick { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--bikun); }
+    .pp-cover h3 { margin: 6px 0 0; font-family: var(--serif); font-size: 30px; font-weight: 400; letter-spacing: -.02em; line-height: 1.05; }
+    .pp-cover h3 em { color: var(--bikun); }
+    .pp-cover .who { margin-top: 8px; font-size: 13px; color: rgba(243, 234, 214, .75); }
+    .pp-cover .x { position: absolute; right: 16px; top: 16px; border-color: rgba(243, 234, 214, .3); color: var(--board-ink); }
+    .pp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(243, 234, 214, .15); border-radius: 12px; overflow: hidden; margin-top: 16px; }
+    .pp-stats div { background: var(--board); padding: 10px 12px; }
+    .pp-stats b { display: block; font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1.1; }
+    .pp-stats span { font-size: 11.5px; color: rgba(243, 234, 214, .7); }
+    .pp-body { padding: 18px 24px 24px; overflow-y: auto; }
+    .pp-h { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 6px 0 12px; }
+    .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px 8px; margin-bottom: 24px; }
+    .stamp { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+    .stamp .seal {
+      width: 78px; height: 78px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 2px dashed var(--rule); color: var(--faint);
+      font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; line-height: 1.1; padding: 6px;
+    }
+    .stamp.got .seal {
+      border: 2.5px solid var(--sc, var(--tomato)); color: var(--sc, var(--tomato));
+      box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px var(--sc, var(--tomato));
+      transform: rotate(var(--rot, -8deg));
+      background: color-mix(in srgb, var(--sc, var(--tomato)) 7%, transparent);
+    }
+    .stamp.new .seal { animation: stampIn .5s cubic-bezier(.2, 1.4, .4, 1); }
+    @keyframes stampIn { from { transform: scale(1.8) rotate(0deg); opacity: 0; } }
+    .stamp .seal small { font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: 0; margin-top: 3px; }
+    .stamp .lbl { font-size: 11px; color: var(--muted); }
+    .badges { display: grid; gap: 10px; }
+    .badge { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px; }
+    .badge .ic { width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; background: var(--paper-2); filter: grayscale(1); opacity: .55; }
+    .badge.got .ic { filter: none; opacity: 1; background: rgba(242, 189, 29, .35); box-shadow: 0 0 0 2px var(--bikun); }
+    .badge .bt { flex: 1; min-width: 0; }
+    .badge .bn { font-weight: 700; font-size: 14.5px; }
+    .badge .bd { font-size: 12.5px; color: var(--muted); }
+    .bar { height: 6px; border-radius: 3px; background: var(--paper-2); margin-top: 6px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--tomato); border-radius: 3px; }
+    .badge .when { font-family: var(--mono); font-size: 11px; color: var(--ok); white-space: nowrap; }
+    .pp-login { padding: 22px 24px 26px; display: grid; gap: 12px; }
+    .pp-login p { margin: 0; color: var(--muted); font-size: 14px; }
+    .pp-login input { border: 1.5px solid var(--ink); border-radius: 12px; padding: 12px 14px; font-size: 16px; background: var(--card); }
+    .pp-login .fine { font-size: 12px; color: var(--faint); }
+    .pp-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; font-size: 12px; color: var(--faint); }
+    .pp-foot button { border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; font-size: 12px; }
+
+    .demo-tag { background: var(--bikun); color: var(--ink); padding: 1px 6px; border-radius: 4px; letter-spacing: .08em; }
+    .pass-btn.demo { border-style: dashed; }
+
+
+    /* ---------- Laporkan perubahan (mockup) ---------- */
+    .report-cta {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 28px; align-items: center;
+      background: var(--card); border: 1.5px dashed var(--ink); border-radius: 22px; padding: 22px 26px;
+    }
+    .report-cta h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: -.02em; line-height: 1.1; }
+    .report-cta h3 em { color: var(--tomato); }
+    .report-cta p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+    .report-cta .quick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+    .link-lapor { border: 0; background: none; padding: 0; font-size: 12px; color: var(--faint); text-decoration: underline; text-underline-offset: 3px; }
+    .link-lapor:hover { color: var(--tomato); }
+    .panel-report { margin: 14px 0 2px; font-size: 13px; color: var(--muted); }
+    .panel-report button { border: 0; background: none; padding: 0; font-weight: 600; color: var(--tomato); font-size: 13px; }
+    .footer-report { border: 0; background: none; padding: 0; color: var(--tomato); font-weight: 600; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+
+    .report { max-width: 600px; }
+    .rp-head { padding: 22px 24px 14px; border-bottom: 1.5px solid var(--ink); display: flex; gap: 12px; align-items: flex-start; }
+    .rp-head h3 { margin: 6px 0 0; font-family: var(--serif); font-size: 28px; font-weight: 400; letter-spacing: -.02em; line-height: 1.1; }
+    .rp-head h3 em { color: var(--tomato); }
+    .rp-head p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    .mock-tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; background: var(--bikun); color: var(--ink); padding: 2px 7px; border-radius: 5px; }
+    .rp-body { padding: 16px 24px 8px; overflow-y: auto; display: grid; gap: 18px; }
+    .fld { display: grid; gap: 7px; }
+    .fld > label, .fld > .lab { font-size: 13px; font-weight: 600; }
+    .fld .opt { font-weight: 400; color: var(--faint); }
+    .fld .hint { font-size: 12px; color: var(--muted); }
+    .fld .err { font-size: 12px; color: var(--off); font-weight: 600; }
+    .fld.invalid input, .fld.invalid select, .fld.invalid textarea { border-color: var(--off); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .rp-body input[type="text"], .rp-body input[type="number"], .rp-body input[type="time"], .rp-body select, .rp-body textarea {
+      width: 100%; border: 1.5px solid var(--rule); border-radius: 12px; background: var(--card);
+      padding: 10px 12px; font-size: 15px; outline: none; transition: border-color .15s;
+    }
+    .rp-body textarea { min-height: 84px; resize: vertical; }
+    .rp-body input:focus, .rp-body select:focus, .rp-body textarea:focus { border-color: var(--ink); }
+    .money { position: relative; }
+    .money span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; }
+    .money input { padding-left: 38px !important; }
+    .choice { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choice label { cursor: pointer; }
+    .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .choice span { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--rule); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; font-weight: 500; background: var(--card); transition: all .15s; }
+    .choice label:hover span { border-color: var(--ink); }
+    .choice input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .choice input:focus-visible + span { outline: 2px solid var(--tomato); outline-offset: 2px; }
+    .drop { display: flex; align-items: center; gap: 12px; border: 1.5px dashed var(--rule); border-radius: 12px; padding: 12px; cursor: pointer; font-size: 13.5px; color: var(--muted); }
+    .drop:hover { border-color: var(--ink); }
+    .drop input { display: none; }
+    .drop img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+    .rp-foot { padding: 14px 24px 18px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .rp-foot small { font-size: 12px; color: var(--faint); }
+    .rp-done { padding: 26px 24px 24px; display: grid; gap: 14px; text-align: center; overflow-y: auto; }
+    .rp-done .big { font-family: var(--serif); font-size: 30px; letter-spacing: -.02em; }
+    .rp-done .receipt { text-align: left; margin: 4px auto 0; max-width: 360px; width: 100%; }
+    .rp-done p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 80;
+      transform: translate(-50%, 20px); opacity: 0;
+      background: var(--ink); color: var(--paper);
+      padding: 11px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+      transition: transform .25s, opacity .25s; pointer-events: none; max-width: calc(100vw - 32px); text-align: center;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    footer { margin-top: 64px; padding: 24px 0 40px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 28px; }
+      .headline { font-size: 40px; margin-bottom: 18px; }
+      .board { grid-template-columns: 1fr; gap: 8px; padding: 22px 20px 16px; }
+      .menu-cols, .stalls, .board .menu-cols { columns: 1; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 16px; }
+      .line-scroll { margin: 0 -16px; padding: 0 16px; }
+      .cats { margin: 0 -16px; padding: 18px 16px 2px; }
+      .cat { font-size: 13px; padding: 6px 12px; }
+      .site-head { padding-top: 16px; }
+      .live { display: none; }
+      .panel-foot .btn { flex: 1; justify-content: center; }
+      .report-cta { grid-template-columns: 1fr; padding: 20px; }
+      .head-right { gap: 8px; }
+      .pass-btn .lbl { display: none; }
+      .logo, .pass-btn { white-space: nowrap; }
+      .pass-btn { padding: 6px 10px; gap: 6px; }
+      .sv-item { padding: 11px 16px; grid-template-columns: 40px minmax(0, 1fr) auto; }
+      .sv-tabs, .sv-tools, .sv-dish, .sv-col, .sv-new, .sv-emojis { padding-left: 16px; padding-right: 16px; }
+      .map-body { grid-template-columns: 1fr; grid-template-rows: 46vh auto; }
+      .map-canvas { min-height: 0; border-right: 0; border-bottom: 1px solid var(--rule); }
+      .route-note { display: none; }
+      .row2 { grid-template-columns: 1fr; }
+      .rp-foot small { display: none; }
+      .toast { bottom: 92px; }
+      .pp-cover h3 { font-size: 25px; }
+      .pp-stats b { font-size: 20px; }
+      .headline { font-size: 34px; }
+      .search input { font-size: 16px; padding: 14px 46px 14px 48px; }
+      .block-head h2 { font-size: 26px; }
+      .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .dbadge { padding: 7px 9px; font-size: 10.5px; }
+      .dbody { padding: 10px 10px 12px; }
+      .dtitle { font-size: 15px; }
+      .dprice { font-size: 13px; left: 8px; bottom: 8px; }
+      .dimg .ph { font-size: 36px; }
+      .overlay { align-items: flex-end; padding: 0; }
+      .panel { max-width: none; border-radius: 22px 22px 0 0; max-height: 86vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-head">
+      <a class="logo" href="?" id="homeLink" title="Dibaca: “Uy, makan yuk!”"><i>UI</i> Makan Yuk</a>
+      <div class="head-right">
+        <span class="live" id="liveCount"><span class="pulse"></span><span></span></span>
+        <button type="button" class="pass-btn" id="savedBtn" aria-label="Buka simpanan menu">🔖 <span class="lbl">Simpanan</span> <span class="cnt" id="savedCount">0</span></button>
+        <button type="button" class="pass-btn" id="passBtn" aria-label="Buka Paspor Kantin">🎫 Paspor <span class="cnt" id="passCount">0/14</span></button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="kicker" id="kicker">Katalog menu kantin Universitas Indonesia</div>
+        <h1 class="headline">Lagi pengen<br><span class="rot-line"><button type="button" class="rotator" id="rotator" title="Cari ini">bakso</button>?</span><br>Cari di <em id="canteenCount">12 kantin</em> UI.</h1>
+
+        <label class="search" id="searchBox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="searchInput" autocomplete="off" spellcheck="false" enterkeyhint="search" autofocus
+            placeholder="Ketik nama menu, stan, atau kantin" aria-label="Cari menu" />
+          <button type="button" class="clear" id="clearBtn" aria-label="Hapus pencarian">×</button>
+        </label>
+
+        <div class="suggest" id="suggest">
+          <span>Sering dicari:</span>
+        </div>
+      </div>
+
+      <aside class="budget" aria-label="Budget makan">
+        <div class="budget-top">
+          <div>
+            <div class="budget-label">Isi dompet</div>
+            <div class="budget-value" id="budgetValue">Bebas</div>
+          </div>
+          <div class="budget-mood" id="budgetMood"></div>
+        </div>
+        <input type="range" class="slider" id="budgetSlider" min="0" max="6" step="1" value="6" aria-label="Budget maksimal per menu" />
+        <div class="slider-ends"><span>🪫 Tanggal tua</span><span>Tanggal muda 💸</span></div>
+        <div class="shake-scope" id="shakeScope"></div>
+        <button type="button" class="shake" id="shakeBtn"><span id="shakeText">UI, Pilihin Dong!</span> <span class="die">🎲</span></button>
+        <div id="receipt" aria-live="polite"></div>
+      </aside>
+    </section>
+
+    <nav class="route" aria-label="Pilih kantin">
+      <div class="route-head">
+        <span class="route-title">🚌 Rute kantin</span>
+        <span class="route-note">Pilih halte untuk lihat menunya</span>
+        <button type="button" class="map-open" data-open-map>🗺️ Lihat peta</button>
+      </div>
+      <div class="line-scroll" id="lineScroll">
+        <div class="stops" id="stops"></div>
+      </div>
+    </nav>
+
+    <div class="cats" id="cats" role="toolbar" aria-label="Filter kategori"></div>
+
+    <main id="content"></main>
+
+    <footer>
+      <strong class="serif">UI Makan Yuk</strong> <span style="color:var(--faint)">(baca: “Uy, makan yuk!”)</span> · Harga dan ketersediaan dapat berubah sewaktu-waktu. Ada yang tidak sesuai? <button type="button" class="footer-report" data-report="">Laporkan di sini</button>
+    </footer>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="tag" id="panelTag"></span>
+          <h3 id="panelTitle"></h3>
+          <div class="panel-sub" id="panelSub"></div>
+        </div>
+        <button type="button" class="x" id="closeBtn" aria-label="Tutup">×</button>
+      </div>
+      <div class="panel-body">
+        <p class="panel-notes" id="panelNotes"></p>
+        <div id="panelMenu"></div>
+        <p class="panel-report">Harga beda, menu habis, atau stan pindah? <button type="button" data-report-stall>Laporkan perubahan →</button></p>
+      </div>
+      <div class="panel-foot">
+        <a class="btn" id="mapLink" href="#" target="_blank" rel="noopener noreferrer">📍 Lihat lokasi</a>
+        <button type="button" class="btn btn-dark" id="shareBtn">🔗 Bagikan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ppOverlay" role="dialog" aria-modal="true" aria-label="Paspor Kantin">
+    <div class="panel passport" id="ppPanel"></div>
+  </div>
+  <div class="overlay" id="mapOverlay" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <div class="panel mapx">
+      <div class="panel-head"><div><span class="mock-tag" style="background:var(--paper-2)">PETA</span>
+        <h3 id="mapTitle">Kantin di <em style="color:var(--tomato)">kampus UI</em></h3>
+        <div class="panel-sub" id="mapSub"></div></div>
+        <button type="button" class="x" data-map-close aria-label="Tutup">×</button></div>
+      <div class="map-body">
+        <div class="map-canvas"><div id="campusMap"></div><div class="map-fallback" id="mapFallback">Memuat peta…</div><div class="map-hint" id="mapHint" hidden></div></div>
+        <div class="map-list" id="mapList"></div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay" id="svOverlay" role="dialog" aria-modal="true" aria-label="Simpanan menu">
+    <div class="panel sv" id="svPanel"></div>
+  </div>
+  <div class="overlay" id="rpOverlay" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+    <div class="panel report" id="rpPanel"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================
+       DATA KANTIN — urutan = urutan halte di "Rute kantin"
+       `hours` format "07.30 - 17.00"; kosongkan jika belum diketahui.
+       ========================================================= */
+    /* Field opsional per kantin:
+         nickname : nama populer (mis. "Kantec"), tampil di badge kartu
+         bikun    : { halte: "Halte FT", walk: 3, lines: ["Merah", "Biru"] }
+                    -> badge "🚌 3 mnt dari Halte FT · Merah/Biru". Kosongkan jika belum dicek.
+         maps     : titik lokasi "-6.36,106.82" atau link Google Maps (opsional; tanpa ini dicari dari nama kantin) */
+    const CANTEENS = [
+      { id: "ft",            short: "FT",            nickname: "Kantec", name: "Kantin Fakultas Teknik",                 area: "Fakultas Teknik",                               hours: "07.00 - 17.30", bikun: null },
+      { id: "feb",           short: "FEB",           nickname: "",       name: "Kantin Fakultas Ekonomi dan Bisnis",      area: "Fakultas Ekonomi dan Bisnis",                   hours: "07.30 - 15.00", bikun: null },
+      { id: "fib",           short: "FIB",           nickname: "",       name: "Kantin Fakultas Ilmu Pengetahuan Budaya", area: "Fakultas Ilmu Pengetahuan Budaya",              hours: "08.00 - 17.00", bikun: null },
+      { id: "fisip",         short: "FISIP",         nickname: "",       name: "Kantin FISIP",                            area: "Fakultas Ilmu Sosial dan Ilmu Politik",         hours: "",              bikun: null },
+      { id: "fh",            short: "FH",            nickname: "",       name: "Kantin Fakultas Hukum",                   area: "Fakultas Hukum",                                hours: "",              bikun: null },
+      { id: "fia",           short: "FIA",           nickname: "",       name: "Kantin Fakultas Ilmu Administrasi",       area: "Fakultas Ilmu Administrasi",                    hours: "",              bikun: null },
+      { id: "psikologi",     short: "Psikologi",     nickname: "",       name: "Kantin Fakultas Psikologi",               area: "Fakultas Psikologi",                            hours: "",              bikun: null },
+      { id: "fmipa",         short: "FMIPA",         nickname: "",       name: "Kantin FMIPA",                            area: "Fakultas Matematika dan Ilmu Pengetahuan Alam", hours: "07.30 - 16.30", bikun: null },
+      { id: "fasilkom-baru", short: "Fasilkom Baru", nickname: "KanCil", name: "Kantin Fasilkom Gedung Baru",             area: "Fakultas Ilmu Komputer · Gedung Baru",          hours: "07.30 - 17.00", bikun: null },
+      { id: "fasilkom-lama", short: "Fasilkom Lama", nickname: "",       name: "Kantin Fasilkom Gedung Lama",             area: "Fakultas Ilmu Komputer · Gedung Lama",          hours: "",              bikun: null },
+      { id: "rik",           short: "RIK",           nickname: "",       name: "Kantin Rumpun Ilmu Kesehatan",            area: "Rumpun Ilmu Kesehatan",                         hours: "",              bikun: null },
+      { id: "vokasi",        short: "Vokasi",        nickname: "",       name: "Kantin Vokasi",                           area: "Program Pendidikan Vokasi",                     hours: "",              bikun: null },
+      { id: "perpus",        short: "Perpus",        nickname: "",       name: "Kantin Perpustakaan UI",                  area: "Perpustakaan Pusat UI",                         hours: "",              bikun: null },
+      { id: "pusgiwa",       short: "Pusgiwa",       nickname: "",       name: "Kantin Pusgiwa",                          area: "Pusat Kegiatan Mahasiswa",                      hours: "",              bikun: null },
+    ];
+
+    /* Field opsional per menu (item) di DEFAULT_TENANTS:
+         image   : URL/path foto, mis. "img/ayam-bakar.jpg"
+         rating  : 4.8      reviews : 142     (isi hanya dari ulasan asli)
+         tags    : ["FreeEsTeh", "PedasNampol"]   (ditambah tag otomatis seperti #Andalan, #Hemat) */
+
+    const DEFAULT_TENANTS = [
+      {
+        id: "pacil-a1",
+        faculty: "fasilkom-baru",
+        booth: "A1",
+        name: "Padang Mama Kila",
+        contactName: "Mama Kila",
+        wa: "62895403043483",
+        category: "LAUK",
+        emoji: "🍛",
+        cardGradient: "from-amber-100 to-orange-100",
+        notes: "Serba-serbi lauk-pauk Padang ~10k. Nasi putih 7k. Cocok untuk makan siang kenyang!",
+        items: [
+          { name: "Rendang + Nasi", price: 17000, recommended: true, note: "Rendang 10k + Nasi 7k" },
+          { name: "Rendang (Lauk Saja)", price: 10000, recommended: true },
+          { name: "Ayam Bakar + Nasi", price: 17000, recommended: true, note: "Ayam Bakar 10k + Nasi 7k" },
+          { name: "Ayam Bakar (Lauk Saja)", price: 10000, recommended: true },
+          { name: "Gulai Ayam", price: 10000, recommended: false },
+          { name: "Nasi Putih", price: 7000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-b1",
+        faculty: "fasilkom-baru",
+        booth: "B1",
+        name: "Aneka Minuman & Softdrinks",
+        contactName: "Stan B1 Pacil",
+        wa: "6281387720900",
+        category: "DRINK",
+        emoji: "🧃",
+        cardGradient: "from-cyan-100 to-blue-100",
+        notes: "Tersedia juga Vit/Vica (3k), 1500ml (5k), Kopi ABC/Susu Kedelai (5k), Mizone/Milo Kotak (6k), Larutan/Oronamin-C (7k), Kopi Nescafe/Hydrococo/Adem Sari (8k), Orange Water (9k), Es Krim (4k–8k).",
+        items: [
+          { name: "Aqua / Le Minerale 600ml", price: 4000, recommended: false },
+          { name: "Teh Pucuk Harum", price: 4000, recommended: false },
+          { name: "Teh Botol Sosro", price: 5000, recommended: false },
+          { name: "Nu Greentea", price: 7000, recommended: false },
+          { name: "Kopi Good Day", price: 7000, recommended: false },
+          { name: "Nu Milktea / Teh Tarik", price: 8000, recommended: false },
+          { name: "Susu Ultra", price: 8000, recommended: false },
+          { name: "Pocari Sweat", price: 9000, recommended: false },
+          { name: "Yoghurt Cimory Squeeze", price: 10000, recommended: false },
+          { name: "Milo Kaleng", price: 11000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-b2",
+        faculty: "fasilkom-baru",
+        booth: "B2",
+        name: "Kebab Putra",
+        contactName: "Kebab Putra Pacil",
+        wa: "6281289259726",
+        category: "SNACK",
+        emoji: "🌯",
+        cardGradient: "from-yellow-100 to-amber-100",
+        notes: "Menu unggulan: Beef Burger, Kebab Sedang/Spesial, dan Dimsum Chili Oil + Mentai!",
+        items: [
+          { name: "Beef Burger (Original + Keju)", price: 13000, recommended: true },
+          { name: "Kebab Sedang", price: 13000, recommended: true },
+          { name: "Kebab Spesial", price: 20000, recommended: true },
+          { name: "Dimsum (Chili Oil + Mentai)", price: 15000, recommended: true },
+          { name: "Chicken Burger (Original + Keju)", price: 10000, recommended: false },
+          { name: "Kebab Kecil", price: 10000, recommended: false },
+          { name: "Kebab Besar", price: 16000, recommended: false },
+          { name: "Spaghetti / Aneka Pasta", price: 13000, recommended: false },
+          { name: "Pizza Mini", price: 10000, recommended: false },
+          { name: "Roti Maryam Spesial", price: 10000, recommended: false },
+          { name: "Roti Maryam Original", price: 7000, recommended: false },
+          { name: "Kentang / Jamur / Otak-otak Crispy", price: 7000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-c1",
+        faculty: "fasilkom-baru",
+        booth: "C1",
+        name: "Aneka Jajanan Pacil",
+        contactName: "Stan C1 Pacil",
+        wa: "6281387720900",
+        category: "SNACK",
+        emoji: "🍙",
+        cardGradient: "from-rose-100 to-orange-100",
+        notes: "Lengkap dari ganjel perut kelas pagi (Risol, Onigiri, Ketan Susu) sampai makanan berat (Rice Mentai & Nasi Kebuli).",
+        items: [
+          { name: "Onigiri / Kimbab / Sushi", price: 10000, recommended: false },
+          { name: "Rice Mentai", price: 15000, recommended: false },
+          { name: "Nasi Kebuli", price: 17000, recommended: false },
+          { name: "Risol Mayones / Pastel / Bomboloni", price: 4000, recommended: false },
+          { name: "Sosis Solo / Macaroni Schotel", price: 5000, recommended: false },
+          { name: "Aneka Sandwich", price: 10000, recommended: false },
+          { name: "Ketan Susu Keju", price: 8000, recommended: false },
+          { name: "Sosis Bakar / Bakso Bakar", price: 7000, recommended: false },
+          { name: "Gabin Tape / Ubi Ungu", price: 3000, recommended: false },
+          { name: "Brownies Bakar", price: 20000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-c2",
+        faculty: "fasilkom-baru",
+        booth: "C2",
+        name: "Warkop Suyono",
+        contactName: "Pak Suyono",
+        wa: "6285885240844",
+        category: "MIE",
+        emoji: "🍜",
+        cardGradient: "from-orange-100 to-yellow-100",
+        notes: "Pilihan selai Roti Bakar: Coklat, Kacang, Nanas, Stroberi. Minuman hangat juga lengkap (Teh Tawar 2k, Teh Manis 4k, Kopi 5k, Kopi Susu/Ovaltine 8k).",
+        items: [
+          { name: "Indomie Telur / Kornet / Keju", price: 12000, recommended: true },
+          { name: "Indomie Telur + Kornet / Keju", price: 15000, recommended: true },
+          { name: "Roti Kornet + Keju", price: 12000, recommended: true },
+          { name: "Indomie Rebus / Goreng Polos", price: 8000, recommended: false },
+          { name: "Indomie Double", price: 15000, recommended: false },
+          { name: "Indomie Double + Telur / Kornet / Keju", price: 18000, recommended: false },
+          { name: "Indomie Telur + Kornet + Keju", price: 18000, recommended: false },
+          { name: "Roti Bakar (Coklat/Kacang/Nanas/Stroberi)", price: 7000, recommended: false },
+          { name: "Roti Keju", price: 8000, recommended: false },
+          { name: "Pisang Bakar", price: 10000, recommended: false },
+          { name: "Siomay / Batagor", price: 10000, recommended: false },
+          { name: "Siomay / Batagor Telur", price: 13000, recommended: false },
+          { name: "Kopi Susu / Susu Ovaltine", price: 8000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-c3",
+        faculty: "fasilkom-baru",
+        booth: "C3",
+        name: "Minuman Segar Arifin",
+        contactName: "Bapak Arifin",
+        wa: "6281510018071",
+        category: "DRINK",
+        emoji: "🥤",
+        cardGradient: "from-emerald-100 to-teal-100",
+        notes: "Pilihan Jus: Apel, Alpukat, Buah Naga, Jambu, Jeruk, Mangga, Melon, Pisang, Sirsak, Stroberi, Tomat, Wortel. Milkshake: Cokelat, Teh Tarik, Cappucino, Milo, Stroberi, Jeruk. Toppings: Whipcream +4k, Buah/Keju +3k, Jelly/Meses +2k.",
+        items: [
+          { name: "Es Teh Manis", price: 5000, recommended: true },
+          { name: "Aneka Jus Buah (Alpukat/Mangga/Naga/dll)", price: 10000, recommended: true },
+          { name: "Aneka Milkshake (Cokelat/Milo/Tarik/dll)", price: 10000, recommended: true },
+          { name: "Es Teh Lemon / Milo / Susu", price: 8000, recommended: false },
+          { name: "Es Jeruk", price: 8000, recommended: false },
+          { name: "Jus Mix 2 Buah", price: 13000, recommended: false },
+          { name: "Jus Mix 3 Buah", price: 15000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-c4",
+        faculty: "fasilkom-baru",
+        booth: "C4",
+        name: "Break Point",
+        contactName: "Break Point Pacil",
+        wa: "6281382955491",
+        category: "DRINK",
+        emoji: "🧋",
+        cardGradient: "from-purple-100 to-pink-100",
+        notes: "Tersedia ukuran Regular (R) dan Large (L). Varian toppings Sop Durian/Dessert: Kelapa+Keju, Stroberi, Ketan, Kacang Merah, Roti, Cendol. Juga ada Aneka Buah Potong & Asinan Buah (~5k).",
+        items: [
+          { name: "Mango Yakult (R / L: 13k)", price: 11000, recommended: true },
+          { name: "Es Kopi Susu GA (R / L: 12k)", price: 10000, recommended: true },
+          { name: "Sop Buah (R / L: 17k)", price: 10000, recommended: true },
+          { name: "Alpukat Kocok (R / L: 13k)", price: 11000, recommended: true },
+          { name: "Mango Jelly / Oreo Jelly (R / L: 13k)", price: 11000, recommended: false },
+          { name: "Es Susu Matcha / Taro Milk (R / L: 12k)", price: 10000, recommended: false },
+          { name: "Boba Aneka Rasa / Mohito (R / L: 12k)", price: 10000, recommended: false },
+          { name: "Capcin / Cendol (R / L: 10k)", price: 8000, recommended: false },
+          { name: "Salad Buah (R / L: 9k)", price: 7000, recommended: false },
+          { name: "Sop Durian / Es Kacang Merah (R / L: 17k)", price: 10000, recommended: false },
+          { name: "Durian Kocok (R / L: 13k)", price: 11000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-d1",
+        faculty: "fasilkom-baru",
+        booth: "D1",
+        name: "Nasi Rames Bu Ani",
+        contactName: "Bu Ani",
+        wa: "6282298211255",
+        category: "LAUK",
+        emoji: "🍲",
+        cardGradient: "from-lime-100 to-emerald-100",
+        notes: "Pilihan Sambal: Sambal Terasi & Sambal Ijo. Tersedia aneka gorengan (Tempe Goreng, Bakwan, Tahu Isi, Nugget, Sosis Gulung Mie). Catatan: Bungkus tambah 2k.",
+        items: [
+          { name: "Nasi + Ayam + Sayur", price: 8000, recommended: false },
+          { name: "Nasi + Ikan + Sayur", price: 12000, recommended: false },
+          { name: "Nasi + Telur + Sayur", price: 15000, recommended: false },
+          { name: "Nasi + Daging + Sayur", price: 15000, recommended: false },
+          { name: "Nasi Kuning Komplit", price: 18000, recommended: false },
+          { name: "Nasi Gudeg Krecek Ayam Opor", price: 18000, recommended: false },
+          { name: "Nasi Uduk Komplit", price: 18000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-d2",
+        faculty: "fasilkom-baru",
+        booth: "D2",
+        name: "Pempek Nyai & Pancong Lumer",
+        contactName: "Kak Yoga",
+        wa: "6285714199040",
+        category: "SNACK",
+        emoji: "🥟",
+        cardGradient: "from-amber-100 to-yellow-100",
+        notes: "Semua Pempek sudah termasuk Cuko! Tambahan Pempek: Mie Kuning & Sohun (+2k), Ebi & Timun Cacah (+1k), Extra Cuko (+1k). Tambah topping dessert +2k.",
+        items: [
+          { name: "Pempek Kapal Selam (+ Cuko)", price: 17000, recommended: true },
+          { name: "Tekwan Komplit (12 Pentol, Jamur, Bengkoang)", price: 18000, recommended: true },
+          { name: "Pancong Lumer (Isi 5)", price: 15000, recommended: true },
+          { name: "Pempek Lenjer Besar (+ Cuko)", price: 17000, recommended: false },
+          { name: "Paket Pempek Isi 4", price: 15000, recommended: false },
+          { name: "Pempek Satuan (/pcs)", price: 4000, recommended: false },
+          { name: "Pancong Seres (Isi 5)", price: 12000, recommended: false },
+          { name: "Pancong Ori (Isi 5)", price: 10000, recommended: false },
+          { name: "Pukis (5 pcs)", price: 10000, recommended: false },
+          { name: "Waffles", price: 7000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-d3",
+        faculty: "fasilkom-baru",
+        booth: "D3",
+        name: "Es Kelapa Segar Bu Aas",
+        contactName: "Bu Aas",
+        wa: "6283150091387",
+        category: "DRINK",
+        emoji: "🥥",
+        cardGradient: "from-teal-100 to-cyan-100",
+        notes: "Add On: Oreo (+2k), Meses Ceres (+2k), Keju (+2k), Susu (+3k). Juga tersedia Pop Ice/Toracafe/White Coffee (5k), Thai Tea/Teh Tarik/Creamy Latte/Singapore Sling/Chocolatos/Ovaltine/Hilo/Good Day (6k).",
+        items: [
+          { name: "Es Kelapa Segar", price: 6000, recommended: true },
+          { name: "Kelapa Utuh", price: 15000, recommended: true },
+          { name: "Es Haway (Jagung Susu Keju)", price: 10000, recommended: false },
+          { name: "Es Cokelat", price: 10000, recommended: false },
+          { name: "Minuman Spesial (M.S.) / M.S. Susu Jelly", price: 9000, recommended: false },
+          { name: "Dancow Dingin", price: 8000, recommended: false },
+          { name: "Susu Soda", price: 6000, recommended: false },
+          { name: "Thai Tea / Teh Tarik / Creamy Latte", price: 6000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-e2",
+        faculty: "fasilkom-baru",
+        booth: "E2",
+        name: "Ayam KPK & Bebek Some One Surabaya",
+        contactName: "Cak Udin",
+        wa: "628161188564",
+        category: "LAUK",
+        emoji: "🦆",
+        cardGradient: "from-orange-100 to-red-100",
+        notes: "Pilihan Sambal: Sambal Matah, Sambal Terasi, Sambal Ijo. Menu ikan & cah lainnya: Bandeng Presto Kremes / Pecel Mujaer / Bawal Goreng (17k), Brokoli Ayam Jamur / Sapo Tahu (20k).",
+        items: [
+          { name: "Ayam Kalasan", price: 12000, recommended: true },
+          { name: "Nasi Gila Plus-Plus (Tahu, Tempe + Telur)", price: 18000, recommended: true },
+          { name: "Ayam Kremes", price: 19000, recommended: true },
+          { name: "Ayam Penyet", price: 19000, recommended: true },
+          { name: "Bebek Kremes / Bebek Koya / Rica-Rica", price: 21000, recommended: true },
+          { name: "Nasi Gila (Telur + Tumisan Sosis Bakso)", price: 12000, recommended: false },
+          { name: "Nasi Gila Plus (Tahu + Tempe)", price: 15000, recommended: false },
+          { name: "Tempe Penyet", price: 10000, recommended: false },
+          { name: "Ayam Rica-Rica / Asam Manis / Mentega / Bengis Ijo", price: 19000, recommended: false },
+          { name: "Bandeng Presto Kremes / Pecel Mujaer", price: 17000, recommended: false },
+          { name: "Brokoli Ayam Jamur / Sapo Tahu", price: 20000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-e3",
+        faculty: "fasilkom-baru",
+        booth: "E3",
+        name: "Sate Pacil",
+        contactName: "Sate Pacil",
+        wa: "6287777111755",
+        category: "LAUK",
+        emoji: "🍢",
+        cardGradient: "from-amber-100 to-red-100",
+        notes: "Bisa pilih pakai Nasi (5k) atau Lontong (3k). Tersedia juga paket mix Sate + Sop Ayam/Kambing.",
+        items: [
+          { name: "8 Tusuk Sate Ayam + Nasi", price: 15000, recommended: true },
+          { name: "10 Tusuk Sate Kambing + Nasi", price: 18000, recommended: true },
+          { name: "10 Sate Ayam (Tanpa Nasi)", price: 14000, recommended: false },
+          { name: "10 Tusuk Sate Ayam + Nasi", price: 16000, recommended: false },
+          { name: "10 Sate Kambing (Tanpa Nasi)", price: 16000, recommended: false },
+          { name: "8 Tusuk Sate Kambing + Nasi", price: 16000, recommended: false },
+          { name: "5 Sate Ayam + 5 Sate Kambing + Nasi", price: 17000, recommended: false },
+          { name: "1/2 Sop + 1/2 Sate Ayam + Nasi", price: 16000, recommended: false },
+          { name: "Sop Ayam + Nasi", price: 15000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-e4",
+        faculty: "fasilkom-baru",
+        booth: "E4",
+        name: "Dapur Magenta",
+        contactName: "Dhariyo / Sri Untari",
+        wa: "6281586113504",
+        category: "LAUK",
+        emoji: "🍗",
+        cardGradient: "from-fuchsia-100 to-rose-100",
+        notes: "Pilihan Sambal juara: Sambal Rempah/Hitam, Sambal Bawang, Sambal Terasi (Merah), Sambal Hijau. Tersedia Nasi Putih (5k), Nasi Merah (6k), Tempe/Tahu (2k), Telur Ceplok/Kulit/Usus Goreng (4k).",
+        items: [
+          { name: "Ayam Bakar / Goreng / Serundeng / Pecak Ayam", price: 19000, recommended: true },
+          { name: "Pecak Lele / Pecel Lele", price: 16000, recommended: true },
+          { name: "Ayam Mentega / Saus Tiram / Bumbu Kacang / Komoh", price: 19000, recommended: false },
+          { name: "Paru Goreng + Tempe", price: 20000, recommended: false },
+          { name: "Sayur Asem", price: 6000, recommended: false },
+          { name: "3T (Telur + Tahu + Tempe)", price: 5000, recommended: false },
+          { name: "Telur Dadar / Telur Serundeng", price: 5000, recommended: false },
+          { name: "Nasi Putih (5k) / Nasi Merah (6k)", price: 5000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-f2",
+        faculty: "fasilkom-baru",
+        booth: "F2",
+        name: "Masakan Jepang Masjep",
+        contactName: "Masjep",
+        wa: "6287860259511",
+        category: "LAUK",
+        emoji: "🍱",
+        cardGradient: "from-red-100 to-amber-100",
+        notes: "Semua paket sudah termasuk Nasi! Pilihan Saus: Asam Manis, Lada Hitam, Barbeque, Gurih.",
+        items: [
+          { name: "Chicken Katsu (+ Nasi)", price: 17000, recommended: true },
+          { name: "Chicken Gordon Blue (+ Nasi)", price: 18000, recommended: true },
+          { name: "Beef Gordon Blue (+ Nasi)", price: 18000, recommended: false },
+          { name: "Beef Katsu (+ Nasi)", price: 17000, recommended: false },
+          { name: "Chicken Steak (+ Nasi)", price: 17000, recommended: false },
+          { name: "Chicken / Tuna / Udang / Cumi Spicy (+ Nasi)", price: 17000, recommended: false },
+          { name: "Sosis Balut Ayam (+ Nasi)", price: 17000, recommended: false },
+          { name: "Fried Chicken (+ Nasi)", price: 16000, recommended: false },
+          { name: "Ayam Geprek (+ Nasi)", price: 16000, recommended: false },
+        ],
+      },
+      {
+        id: "pacil-f4",
+        faculty: "fasilkom-baru",
+        booth: "F4",
+        name: "Bubur Ayam & Mie Ayam Fasilkom",
+        contactName: "Stan F4 Pacil",
+        wa: "6288213993712",
+        category: "MIE",
+        emoji: "🍝",
+        cardGradient: "from-yellow-100 to-orange-100",
+        notes: "Varian Bubur: Abon, Manado, Pontianak, Kuah Kecap, Kuah Kuning. Toppings tambahan: Telur Rebus (+5k), Keju (+2k).",
+        items: [
+          { name: "Bubur Ayam (Abon/Manado/Pontianak/Kecap/Kuning)", price: 13000, recommended: true },
+          { name: "Mie Ayam / Yamin Bakso", price: 17000, recommended: true },
+          { name: "Mie Slebew Jebew Bakso", price: 19000, recommended: true },
+          { name: "Mie Ayam / Yamin Polos", price: 13000, recommended: false },
+          { name: "Mie Ayam / Yamin Pangsit", price: 16000, recommended: false },
+          { name: "Mie Ayam / Yamin Jamur Enoki", price: 19000, recommended: false },
+          { name: "Mie Ayam / Yamin Komplit / Jumbo", price: 20000, recommended: false },
+          { name: "Mie Slebew Jebew Polos", price: 15000, recommended: false },
+          { name: "Mie Slebew Jebew Pangsit", price: 18000, recommended: false },
+          { name: "Mie Slebew Jebew Komplit", price: 23000, recommended: false },
+        ],
+      },
+      {
+        id: "fmipa-1",
+        faculty: "fmipa",
+        booth: "M1",
+        name: "Ayam Penyet & Soto Mie KFMIPA",
+        contactName: "Mas Agung MIPA",
+        wa: "6281211112222",
+        category: "LAUK",
+        emoji: "🍗",
+        cardGradient: "from-sky-100 to-blue-100",
+        notes: "Menu andalan anak Matematika, Fisika, Kimia, Biologi. Sambal korek pedas nampol!",
+        items: [
+          { name: "Ayam Penyet Mas Agung + Nasi", price: 16000, recommended: true },
+          { name: "Soto Mie Bogor Risol Daging", price: 15000, recommended: true },
+          { name: "Nasi Goreng Gila FMIPA", price: 15000, recommended: false },
+          { name: "Es Teh Kampul & Lemon Tea", price: 5000, recommended: false },
+        ],
+      },
+      {
+        id: "ft-1",
+        faculty: "ft",
+        booth: "DLS-1",
+        name: "Kuliner Legendaris Dallas FT",
+        contactName: "Warung Dallas",
+        wa: "6281233334444",
+        category: "LAUK",
+        emoji: "⚙️",
+        cardGradient: "from-indigo-100 to-purple-100",
+        notes: "Porsi mengenyangkan khas Kantin Dallas Fakultas Teknik UI.",
+        items: [
+          { name: "Ayam Kalasan Dallas + Nasi", price: 17000, recommended: true },
+          { name: "Mie Yamin Bakso Teknis", price: 16000, recommended: true },
+          { name: "Nasi Telur Pontianak", price: 12000, recommended: false },
+          { name: "Es Jeruk Peras Murni", price: 6000, recommended: false },
+        ],
+      },
+      {
+        id: "fib-1",
+        faculty: "fib",
+        booth: "KS-1",
+        name: "Kantin Sastra (Kansat) Corner",
+        contactName: "Kansat FIB",
+        wa: "6281255556666",
+        category: "MIE",
+        emoji: "🎭",
+        cardGradient: "from-amber-100 to-emerald-100",
+        notes: "Suasana rindang di FIB dengan menu khas nusantara yang ramah di kantong.",
+        items: [
+          { name: "Soto Betawi Kansat + Nasi", price: 18000, recommended: true },
+          { name: "Gado-Gado Siram Lontong", price: 14000, recommended: true },
+          { name: "Batagor Bandung Bumbu Kacang", price: 12000, recommended: false },
+          { name: "Es Doger & Cendol Segar", price: 8000, recommended: false },
+        ],
+      },
+      {
+        id: "feb-1",
+        faculty: "feb",
+        booth: "KNG-1",
+        name: "Kantin Kuning FEB Kitchen",
+        contactName: "Kantin Kuning",
+        wa: "6281277778888",
+        category: "SNACK",
+        emoji: "📊",
+        cardGradient: "from-yellow-100 to-lime-100",
+        notes: "Cocok buat nugas kelompok sambil ngopi gula aren atau makan siang cepat.",
+        items: [
+          { name: "Nasi Hainan Ayam Panggang", price: 20000, recommended: true },
+          { name: "Kopi Susu Gula Aren FEB", price: 12000, recommended: true },
+          { name: "Dimsum Platter Mix", price: 15000, recommended: false },
+        ],
+      },
+    ];
+    const TENANTS = DEFAULT_TENANTS;
+
+    // Kelompok fakultas untuk lencana (Fasilkom Baru & Lama = 1 fakultas; Perpus & Pusgiwa bukan fakultas)
+    const FACULTY_OF = {
+      ft: "FT", feb: "FEB", fib: "FIB", fisip: "FISIP", fh: "FH", fia: "FIA", psikologi: "Psikologi",
+      fmipa: "FMIPA", "fasilkom-baru": "Fasilkom", "fasilkom-lama": "Fasilkom", rik: "RIK", vokasi: "Vokasi",
+    };
+
+    /* =========================================================
+       MESIN PENCARIAN
+       ========================================================= */
+    // Singkatan populer -> bentuk lengkap (diterapkan ke query)
+    const QUERY_ALIASES = {
+      nasgor: "nasi goreng",
+      migor: "mie goreng",
+      mirebus: "mie rebus",
+      indomi: "indomie",
+      esteh: "es teh",
+      esjeruk: "es jeruk",
+      aygor: "ayam goreng",
+      kopsus: "kopi susu",
+      pentol: "bakso",
+    };
+
+    // Kata yang dianggap sama (ID <-> EN, variasi ejaan)
+    const SYNONYM_GROUPS = [
+      ["mie", "mi", "mee", "noodle", "noodles", "bakmi", "ramen", "indomie"],
+      ["es", "ice", "iced"],
+      ["ayam", "chicken"],
+      ["sapi", "beef", "daging"],
+      ["ikan", "fish", "lele", "nila", "tongkol"],
+      ["teh", "tea"],
+      ["kopi", "coffee", "kopsus"],
+      ["susu", "milk"],
+      ["telur", "telor", "egg"],
+      ["kentang", "potato", "fries"],
+      ["roti", "bread", "toast"],
+      ["pedas", "pedes", "spicy", "geprek", "sambal"],
+      ["minum", "minuman", "drink", "jus", "juice"],
+    ];
+    const SYNONYMS = {};
+    SYNONYM_GROUPS.forEach((group) => group.forEach((w) => { SYNONYMS[w] = group; }));
+
+    const CATEGORY_LABELS = { LAUK: "ayam lauk nasi", MIE: "mie kuah", SNACK: "jajanan snack", DRINK: "minuman" };
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD").replace(/[̀-ͯ]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function parseQuery(raw) {
+      let q = normalizeText(raw);
+      if (!q) return [];
+      q = q.split(" ").map((w) => QUERY_ALIASES[w] || w).join(" ");
+      return [...new Set(q.split(" ").filter(Boolean))];
+    }
+
+    function levenshteinWithin(a, b, max) {
+      if (Math.abs(a.length - b.length) > max) return false;
+      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const cur = [i];
+        let rowMin = i;
+        for (let j = 1; j <= b.length; j++) {
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          rowMin = Math.min(rowMin, cur[j]);
+        }
+        if (rowMin > max) return false;
+        prev = cur;
+      }
+      return prev[b.length] <= max;
+    }
+
+    // Skor kecocokan satu kata query terhadap sebuah teks (0 = tidak cocok)
+    function matchToken(token, text) {
+      const norm = normalizeText(text);
+      if (!norm) return 0;
+      const words = norm.split(" ");
+      const variants = SYNONYMS[token] || [token];
+      let best = 0;
+      for (const v of variants) {
+        const isOriginal = v === token;
+        const weight = isOriginal ? 1 : 0.85;
+        for (const w of words) {
+          if (w === v) best = Math.max(best, 3 * weight);
+          // Sinonim hanya boleh cocok awalan jika cukup panjang (hindari "mi" -> "mineral")
+          else if (w.startsWith(v) && (isOriginal || v.length >= 4)) best = Math.max(best, 2.2 * weight);
+          else if (isOriginal && v.length >= 3 && w.includes(v)) best = Math.max(best, 1.4 * weight);
+        }
+      }
+      // Toleransi salah ketik (typo) untuk kata >= 4 huruf
+      if (best === 0 && token.length >= 4) {
+        const maxDist = token.length >= 7 ? 2 : 1;
+        for (const w of words) {
+          if (levenshteinWithin(token, w, maxDist) || (w.length > token.length && levenshteinWithin(token, w.slice(0, token.length), 1))) {
+            best = Math.max(best, 1);
+          }
+        }
+      }
+      if (best === 0 && token.length >= 3 && norm.replace(/ /g, "").includes(token)) best = 1.2;
+      return best;
+    }
+
+    /* =========================================================
+       UTIL
+       ========================================================= */
+    const $ = (id) => document.getElementById(id);
+    const num = (n) => Number(n || 0).toLocaleString("id-ID");
+    const rupiah = (n) => "Rp" + num(n);
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function highlight(text, tokens) {
+      const words = new Set();
+      tokens.forEach((tk) => (SYNONYMS[tk] || [tk]).forEach((v) => { if (v.length >= 2) words.add(v); }));
+      if (!words.size) return escapeHtml(text);
+      const pattern = [...words].sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+      return String(text).split(new RegExp(`(?<![A-Za-z0-9])(${pattern})`, "gi"))
+        .map((part, i) => (i % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part))).join("");
+    }
+
+    function seededRandom(seed) {
+      let h = 2166136261;
+      for (const ch of seed) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+      return () => {
+        h += 0x6D2B79F5;
+        let t = h;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Jam buka kantin ditulis dalam WIB, jadi bandingkan dengan jam Jakarta, bukan jam perangkat
+    function nowWIB() {
+      try { return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" })); } catch { return new Date(); }
+    }
+    function canteenStatus(canteen) {
+      const m = canteen && canteen.hours && canteen.hours.match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
+      if (!m) return { key: "unknown", label: "Jam belum diketahui", order: 1 };
+      const now = nowWIB();
+      const cur = now.getHours() * 60 + now.getMinutes();
+      const open = +m[1] * 60 + +m[2];
+      const close = +m[3] * 60 + +m[4];
+      if (cur < open || cur >= close) return { key: "closed", label: "Tutup", order: 2 };
+      if (close - cur <= 45) return { key: "soon", label: "Segera tutup", order: 0 };
+      return { key: "open", label: "Buka", order: 0 };
+    }
+
+    /* =========================================================
+       INDEKS & STATE
+       ========================================================= */
+    const CATEGORY_NAME = { LAUK: "Makanan berat", MIE: "Mie & berkuah", SNACK: "Jajanan", DRINK: "Minuman" };
+
+    // Kategori per menu (bukan per stan): diturunkan dari nama menu, fallback ke kategori stan.
+    // Bisa dipaksa lewat field `category` pada item.
+    const CATEGORY_PILLS = [
+      { id: "ALL", label: "Semua", icon: "✨" },
+      { id: "LAUK", label: "Makanan Berat", icon: "🍛" },
+      { id: "MIE", label: "Mie & Kuah", icon: "🍜" },
+      { id: "SNACK", label: "Jajanan", icon: "🥨" },
+      { id: "DRINK", label: "Minuman", icon: "🥤" },
+    ];
+    function itemCategory(item, tenant) {
+      if (item.category && CATEGORY_NAME[item.category]) return item.category;
+      const n = String(item.name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const has = (re) => re.test(n);
+      if (has(/\b(es krim|ice cream)\b/)) return "SNACK";
+      if (has(/\b(sop buah|sop durian|salad buah)\b/)) return "DRINK";
+      if (has(/\b(es|jus|juice|teh|tea|kopi|coffee|susu|milk|milkshake|yakult|pocari|mizone|aqua|minerale|sosro|greentea|good day|milo|yoghurt|cimory|soda|jelly|kelapa|wedang|cendol|doger|boba|capcin)\b/)
+          && !has(/\b(nasi|ayam|mie|bakso|roti|ketan|pisang)\b/)) return "DRINK";
+      if (has(/\b(mie|mi|indomie|yamin|ramen|bihun|kwetiau|soto|sop|sup|kuah|rebus|rawon|bubur|tekwan|laksa)\b/)) return "MIE";
+      if (has(/\bbakso\b/) && !has(/\b(bakar|nasi)\b/)) return "MIE";
+      if (has(/\b(roti|pisang|siomay|batagor|sosis|kentang|cireng|gorengan|pempek|pancong|pukis|waffles?|brownies|risol|pastel|bomboloni|onigiri|kimbab|sushi|sandwich|kebab|burger|pizza|dimsum|otak|macaroni|gabin|ketan|spaghetti|pasta)\b/)) return "SNACK";
+      if (has(/\b(nasi|rice|ayam|bebek|rendang|ikan|lele|daging|beef|chicken|katsu|steak|sate|gulai|pecel|gado|tempe|tahu|telur|bandeng)\b/)) return "LAUK";
+      return tenant.category || "LAUK";
+    }
+    const canteenById = Object.fromEntries(CANTEENS.map((c) => [c.id, c]));
+    const ALL_ITEMS = [];
+    TENANTS.forEach((tenant) => {
+      const canteen = canteenById[tenant.faculty];
+      const context = `${tenant.name} ${tenant.booth} ${canteen ? canteen.name + " " + canteen.short : tenant.faculty} ${CATEGORY_NAME[tenant.category] || ""}`;
+      tenant.items.forEach((item, idx) => ALL_ITEMS.push({ tenant, canteen, item, idx, context, cat: itemCategory(item, tenant) }));
+    });
+
+    // Langkah slider budget (indeks 0..6). Infinity = bebas.
+    const BUDGET_STEPS = [8000, 10000, 12000, 15000, 20000, 25000, Infinity];
+    function budgetMood(max) {
+      if (max <= 8000) return "Tanggal Tua Please Dont call 📵";
+      if (max <= 10000) return "Tanggal tua banget. Bertahan dulu 🫡";
+      if (max <= 15000) return "Tanggal tua, tetap kenyang.";
+      if (max <= 20000) return "Dompet aman.";
+      if (max < Infinity) return "Tanggal muda, boleh nambah.";
+      return "Baru kiriman? Bebas pilih 💸";
+    }
+
+    const PAGE = 30;
+    const state = { query: "", canteen: "ALL", sort: "relevance", budget: 6, openOnly: false, cat: "ALL", limit: PAGE };
+    const isOpenNow = (r) => r.status.key === "open" || r.status.key === "soon";
+    const maxPrice = () => BUDGET_STEPS[state.budget];
+    const fits = (price) => price <= maxPrice();
+
+    function inScope(e) {
+      return (state.canteen === "ALL" || e.tenant.faculty === state.canteen) && fits(e.item.price) && (state.cat === "ALL" || e.cat === state.cat);
+    }
+
+    function search(query = state.query) {
+      const tokens = parseQuery(query);
+      const phrase = normalizeText(query);
+      const direct = [], viaStall = [];
+      for (const e of ALL_ITEMS) {
+        if (!inScope(e)) continue;
+        let total = 0, inName = true, ok = true;
+        for (const tk of tokens) {
+          const sName = Math.max(matchToken(tk, e.item.name), matchToken(tk, e.item.note || "") * 0.6);
+          const sCtx = matchToken(tk, e.context) * 0.5;
+          if (!sName) inName = false;
+          if (!sName && !sCtx) { ok = false; break; }
+          total += Math.max(sName, sCtx);
+        }
+        if (!ok) continue;
+        const n = normalizeText(e.item.name);
+        if (n.includes(phrase)) total += 2;
+        if (n.startsWith(phrase)) total += 1;
+        if (e.item.recommended) total += 0.3;
+        (inName ? direct : viaStall).push({ ...e, score: total, status: canteenStatus(e.canteen) });
+      }
+      return direct.length ? { tokens, viaStall: false, results: direct } : { tokens, viaStall: true, results: viaStall };
+    }
+
+    function sortItems(list) {
+      return list.sort((a, b) => {
+        if (a.status.order !== b.status.order) return a.status.order - b.status.order;
+        if (state.sort === "cheap") return a.item.price - b.item.price;
+        if (state.sort === "expensive") return b.item.price - a.item.price;
+        if (state.sort === "rating") return (b.item.rating || 0) - (a.item.rating || 0) || (b.item.reviews || 0) - (a.item.reviews || 0);
+        return (b.score || 0) - (a.score || 0) || a.item.price - b.item.price;
+      });
+    }
+
+    /* =========================================================
+       RENDER
+       ========================================================= */
+    function entry(r, tokens, opts = {}) {
+      const name = tokens && tokens.length ? highlight(r.item.name, tokens) : escapeHtml(r.item.name);
+      const where = opts.noWhere ? "" : `<div class="where"><span class="dot ${r.status.key}"></span>${escapeHtml(r.tenant.name)} · Stan ${escapeHtml(r.tenant.booth)} · ${escapeHtml(r.canteen ? r.canteen.short : r.tenant.faculty)}</div>`;
+      return `
+        <button type="button" class="entry ${r.status.key === "closed" ? "closed" : ""}" data-tenant="${r.tenant.id}" data-idx="${r.idx}">
+          <span class="top"><span class="nm">${name}${r.item.recommended && !opts.noStar ? '<span class="star">★ andalan</span>' : ""}</span><span class="lead"></span><span class="pr">${num(r.item.price)}</span></span>
+          ${where}
+        </button>`;
+    }
+
+    /* ---------- Kartu hasil pencarian ---------- */
+    function autoTags(r) {
+      const n = normalizeText(`${r.item.name} ${r.item.note || ""}`);
+      const tags = [];
+      (r.item.tags || []).forEach((t) => tags.push({ t: String(t).replace(/^#/, ""), cls: "hot" }));
+      if (r.item.recommended) tags.push({ t: "Andalan", cls: "rec" });
+      if (/\b(pedas|pedes|spicy|geprek|sambal|penyet|balado|rica|mercon|chili)\b/.test(n)) tags.push({ t: "Pedas", cls: "hot" });
+      if (/\b(jumbo|komplit|spesial|besar|double|platter)\b/.test(n)) tags.push({ t: "PorsiJumbo", cls: "" });
+      if (/\b(kuah|soto|bakso|sop|rebus)\b/.test(n)) tags.push({ t: "Berkuah", cls: "" });
+      if (r.item.price <= 10000) tags.push({ t: "Hemat", cls: "" });
+      const seen = new Set();
+      return tags.filter((x) => !seen.has(x.t) && seen.add(x.t)).slice(0, 3);
+    }
+
+    function bikunText(c) {
+      const b = c && c.bikun;
+      if (!b || !b.halte) {
+        return c && c.hours
+          ? `<span class="bk">🕒 ${escapeHtml(c.hours)} WIB</span>`
+          : `<span class="bk na">🕒 Jam belum diketahui</span>`;
+      }
+      const walk = b.walk ? `${b.walk} mnt dari ` : "";
+      const lines = b.lines && b.lines.length ? ` · ${b.lines.map(escapeHtml).join("/")}` : "";
+      return `<span class="bk">🚌 ${walk}${escapeHtml(b.halte)}${lines}</span>`;
+    }
+
+    // Ikon placeholder (jika belum ada foto) berdasarkan nama menu
+    const FOOD_ICONS = [
+      [/\b(es|ice|jus|juice|teh|tea|milkshake|yakult|jelly|pocari|mizone|aqua|minerale|soda|susu|milk|milo)\b/, "🥤"],
+      [/\b(kopi|coffee|kapal api|good day|nescafe)\b/, "☕"],
+      [/\b(kelapa)\b/, "🥥"],
+      [/\b(mie|mi|indomie|yamin|ramen|spaghetti|pasta|bihun|kwetiau)\b/, "🍜"],
+      [/\b(bakso|soto|sop|sup|kuah)\b/, "🍲"],
+      [/\b(sate)\b/, "🍢"],
+      [/\b(bebek)\b/, "🦆"],
+      [/\b(ayam|chicken|katsu|geprek|kalasan|penyet)\b/, "🍗"],
+      [/\b(ikan|lele|tuna|udang|cumi|fish)\b/, "🐟"],
+      [/\b(rendang|daging|beef|sapi)\b/, "🥩"],
+      [/\b(kebab|shawarma|wrap)\b/, "🌯"],
+      [/\b(burger)\b/, "🍔"],
+      [/\b(pizza)\b/, "🍕"],
+      [/\b(dimsum|siomay|pangsit|gyoza)\b/, "🥟"],
+      [/\b(onigiri|sushi|kimbab)\b/, "🍙"],
+      [/\b(roti|toast|sandwich|maryam|bomboloni)\b/, "🥪"],
+      [/\b(kentang|fries)\b/, "🍟"],
+      [/\b(telur|telor|egg)\b/, "🍳"],
+      [/\b(gado|sayur|pecel|salad)\b/, "🥗"],
+      [/\b(nasi|rice)\b/, "🍛"],
+      [/\b(es krim|ice cream)\b/, "🍦"],
+    ];
+    function foodIcon(r) {
+      const n = normalizeText(r.item.name);
+      for (const [re, icon] of FOOD_ICONS) if (re.test(n)) return icon;
+      return { LAUK: "🍛", MIE: "🍜", SNACK: "🥨", DRINK: "🥤" }[r.tenant.category] || "🍽️";
+    }
+
+    function dishCard(r, tokens) {
+      const c = r.canteen;
+      const cName = c ? `${c.nickname || c.name}${c.nickname ? ` (${c.short})` : ""}` : r.tenant.faculty;
+      const name = tokens && tokens.length ? highlight(r.item.name, tokens) : escapeHtml(r.item.name);
+      const img = r.item.image
+        ? `<img src="${escapeHtml(r.item.image)}" alt="${escapeHtml(r.item.name)}" loading="lazy" />`
+        : `<span class="ph" aria-hidden="true">${foodIcon(r)}</span>`;
+      const rating = typeof r.item.rating === "number"
+        ? `<div class="drate">⭐ ${r.item.rating.toFixed(1)}${r.item.reviews ? ` <span class="n">(${num(r.item.reviews)})</span>` : ""}</div>`
+        : `<div class="drate none">☆ Belum ada ulasan</div>`;
+      const mine = Passport.review(r.tenant.id, r.idx);
+      const ratingHtml = !mine ? rating
+        : typeof r.item.rating === "number"
+          ? rating.replace("</div>", ` <span class="mine">· kamu ★${mine.stars}</span></div>`)
+          : `<div class="drate"><span class="mine">Nilaimu ${"★".repeat(mine.stars)}${"☆".repeat(5 - mine.stars)}</span></div>`;
+      const status = r.status.key !== "open" ? `<span class="dstatus"><span class="dot ${r.status.key}"></span>${r.status.label}</span>` : "";
+      return `
+        <button type="button" class="dcard ${r.status.key === "closed" ? "closed" : ""}" data-tenant="${r.tenant.id}" data-idx="${r.idx}">
+          <div class="dbadge"><span class="cn"><span class="dot ${r.status.key}"></span>${escapeHtml(cName)}</span>${bikunText(c)}</div>
+          <div class="dimg ${r.cat || r.tenant.category || ""}">${img}<span class="dprice">${rupiah(r.item.price)}</span>${status}${saveBtnHtml(r.tenant.id, r.idx)}</div>
+          <div class="dbody">
+            <div class="dtitle">${name}</div>
+            <div class="dstall">${escapeHtml(r.tenant.name)} • Stan ${escapeHtml(r.tenant.booth)}</div>
+            ${ratingHtml}
+            <div class="dtags">${autoTags(r).map((x) => `<span class="dtag ${x.cls}">#${escapeHtml(x.t)}</span>`).join("")}</div>
+          </div>
+        </button>`;
+    }
+
+    function dailyPicks(n) {
+      const rand = seededRandom(new Date().toDateString() + state.budget);
+      let pool = ALL_ITEMS.filter((e) => inScope(e) && canteenStatus(e.canteen).key !== "closed");
+      const rec = pool.filter((e) => e.item.recommended);
+      if (rec.length >= n) pool = rec;
+      const shuffled = pool.map((e) => [rand(), e]).sort((a, b) => a[0] - b[0]).map(([, e]) => e);
+      const picks = [], seen = new Set();
+      for (const e of shuffled) {
+        if (seen.has(e.tenant.id)) continue;
+        seen.add(e.tenant.id);
+        picks.push({ ...e, status: canteenStatus(e.canteen) });
+        if (picks.length === n) break;
+      }
+      return picks;
+    }
+
+    function sorterHtml() {
+      const opt = (v, l) => `<button type="button" class="${state.sort === v ? "on" : ""}" data-sort="${v}">${l}</button>`;
+      const hasRatings = ALL_ITEMS.some((e) => typeof e.item.rating === "number");
+      return `<span class="sorter">${opt("relevance", "Relevan")}${opt("cheap", "Termurah")}${opt("expensive", "Termahal")}${hasRatings ? opt("rating", "Rating") : ""}</span>`;
+    }
+
+    function emptyHtml(title, text, action) {
+      return `<div class="empty"><div class="big">${title}</div>${text}${action ? `<div>${action}</div>` : ""}</div>`;
+    }
+
+    function renderStops() {
+      const counts = {};
+      ALL_ITEMS.forEach((e) => { counts[e.tenant.faculty] = (counts[e.tenant.faculty] || 0) + 1; });
+      const stops = [{ id: "ALL", short: "Semua", meta: `${ALL_ITEMS.length} menu` }]
+        .concat(CANTEENS.map((c) => ({ id: c.id, short: c.short, meta: counts[c.id] ? `${counts[c.id]} menu` : "segera", nodata: !counts[c.id], title: c.name })));
+      $("stops").innerHTML = stops.map((s) => `
+        <button type="button" class="stop ${state.canteen === s.id ? "active" : ""} ${s.nodata ? "nodata" : ""}" data-canteen="${s.id}" title="${escapeHtml(s.title || "Semua kantin")}">
+          <span class="node"></span><span class="name">${escapeHtml(s.short)}</span><span class="meta">${s.meta}</span>
+        </button>`).join("") + `<span class="bus" id="bus" aria-hidden="true">🚌</span>`;
+      requestAnimationFrame(moveBus);
+    }
+
+    function moveBus() {
+      const active = $("stops").querySelector(".stop.active");
+      if (!active) return;
+      $("bus").style.left = `${active.offsetLeft + active.offsetWidth / 2}px`;
+      const sc = $("lineScroll");
+      const target = active.offsetLeft - sc.clientWidth / 2 + active.offsetWidth / 2;
+      sc.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+    }
+
+    function renderBudget() {
+      const max = maxPrice();
+      $("budgetSlider").value = state.budget;
+      $("budgetSlider").style.setProperty("--fill", `${(state.budget / 6) * 100}%`);
+      $("budgetValue").textContent = max === Infinity ? "Bebas" : `≤ ${rupiah(max)}`;
+      $("budgetMood").textContent = budgetMood(max);
+    }
+
+    /* ---------- "Mungkin maksudmu…" ---------- */
+    // Kosakata dari nama menu, stan, dan kantin (frekuensi dipakai sebagai pemecah seri)
+    const VOCAB = (() => {
+      const freq = new Map();
+      const add = (text, w = 1) => normalizeText(text).split(" ").forEach((word) => {
+        if (word.length >= 3 && !/^\d+$/.test(word)) freq.set(word, (freq.get(word) || 0) + w);
+      });
+      ALL_ITEMS.forEach((e) => add(e.item.name, 2));
+      TENANTS.forEach((t) => add(t.name));
+      CANTEENS.forEach((c) => add(`${c.short} ${c.nickname || ""}`));
+      Object.keys(QUERY_ALIASES).forEach((a) => freq.set(a, (freq.get(a) || 0) + 1));
+      return freq;
+    })();
+
+    function editDistance(a, b) {
+      const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= a.length; i++) {
+        let prev = dp[0];
+        dp[0] = i;
+        for (let j = 1; j <= b.length; j++) {
+          const tmp = dp[j];
+          dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+          // transposisi dua huruf bersebelahan (mis. "aaym" -> "ayam") dihitung 1
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) dp[j] = Math.min(dp[j], prev);
+          prev = tmp;
+        }
+      }
+      return dp[b.length];
+    }
+
+    function closestWord(word) {
+      if (VOCAB.has(word) || SYNONYMS[word]) return word;
+      const max = word.length <= 4 ? 1 : word.length <= 7 ? 2 : 3;
+      let best = null, bestD = Infinity, bestF = 0;
+      for (const [v, f] of VOCAB) {
+        if (Math.abs(v.length - word.length) > max) continue;
+        const d = editDistance(word, v);
+        if (d <= max && (d < bestD || (d === bestD && f > bestF))) { best = v; bestD = d; bestF = f; }
+      }
+      return best || word;
+    }
+
+    // Kembalikan query hasil koreksi bila memberi lebih banyak hasil, atau null
+    function suggestQuery(raw, currentCount) {
+      const words = normalizeText(raw).split(" ").filter(Boolean);
+      if (!words.length) return null;
+      const fixed = words.map(closestWord).join(" ");
+      if (fixed === words.join(" ")) return null;
+      const { results } = search(fixed);
+      const visible = results.filter((r) => !state.openOnly || isOpenNow(r)).length;
+      return visible > 0 && visible >= currentCount ? { query: fixed, count: visible } : null;
+    }
+
+    function didYouMeanHtml(raw, count) {
+      const sug = suggestQuery(raw, count);
+      if (!sug) return "";
+      return `<p class="dym">Mungkin maksudmu: <button type="button" data-q="${escapeHtml(sug.query)}">${escapeHtml(sug.query)}</button>? <span>(${sug.count} menu)</span></p>`;
+    }
+
+    function renderCats() {
+      // Hitung per kategori dalam cakupan kantin + budget saat ini
+      const base = ALL_ITEMS.filter((e) => (state.canteen === "ALL" || e.tenant.faculty === state.canteen) && fits(e.item.price));
+      const count = (id) => (id === "ALL" ? base.length : base.filter((e) => e.cat === id).length);
+      $("cats").innerHTML = CATEGORY_PILLS.map((c) => {
+        const n = count(c.id);
+        return `<button type="button" class="cat ${state.cat === c.id ? "on" : ""}" data-cat="${c.id}" aria-pressed="${state.cat === c.id}" ${n || c.id === "ALL" || state.cat === c.id ? "" : "disabled"}>
+          <span aria-hidden="true">${c.icon}</span> ${c.label} <small>${n}</small></button>`;
+      }).join("");
+    }
+
+    function openToggleHtml() {
+      return `<label class="switch" title="Sembunyikan menu dari kantin yang sedang tutup">
+        <input type="checkbox" data-open-only ${state.openOnly ? "checked" : ""} />
+        <span class="track-sw" aria-hidden="true"></span><span>Hanya yang buka sekarang</span></label>`;
+    }
+
+    function render() {
+      renderBudget();
+      renderCats();
+      const tokens = parseQuery(state.query);
+      const out = [];
+
+      if (tokens.length) {
+        const found = search();
+        const viaStall = found.viaStall;
+        const results = state.openOnly ? found.results.filter(isOpenNow) : found.results;
+        const hiddenClosed = found.results.length - results.length;
+        sortItems(results);
+        const kantin = new Set(results.map((r) => r.tenant.faculty)).size;
+        const scope = [state.canteen !== "ALL" ? canteenById[state.canteen].short : "", maxPrice() < Infinity ? `≤ ${rupiah(maxPrice())}` : ""].filter(Boolean).join(" · ");
+        out.push(`<section class="block"><div class="block-head"><div><h2>Hasil <em>“${escapeHtml(state.query.trim())}”</em></h2>
+          <div class="block-sub">${results.length} menu di ${kantin} kantin${scope ? ` · ${escapeHtml(scope)}` : ""}${hiddenClosed ? ` · ${hiddenClosed} dari kantin tutup disembunyikan` : ""}</div></div>
+          <div class="head-tools">${openToggleHtml()}${results.length > 1 ? sorterHtml() : ""}</div></div>`);
+        if (results.length < 3) out.push(didYouMeanHtml(state.query, results.length));
+        if (viaStall && results.length) out.push(`<p class="note">Tidak ada nama menu yang cocok, jadi ditampilkan menu dari stan atau kantin yang namanya cocok.</p>`);
+        if (!results.length && hiddenClosed) {
+          out.push(emptyHtml("Kantinnya lagi tutup semua.",
+            `Ada ${hiddenClosed} menu yang cocok, tapi kantinnya sedang tutup.`,
+            `<button type="button" class="btn" data-action="show-closed">Tampilkan yang tutup juga</button>`));
+        } else if (!results.length) {
+          const narrowed = state.canteen !== "ALL" || maxPrice() < Infinity || state.cat !== "ALL";
+          out.push(emptyHtml("Belum ketemu nih.",
+            narrowed ? "Mungkin karena filter kantin, kategori, atau isi dompet." : "Coba kata lain, misalnya “ayam”, “mie”, atau “kopi”.",
+            (narrowed ? `<button type="button" class="btn" data-action="widen">Cari di semua kantin, kategori &amp; harga</button> ` : "")
+              + `<button type="button" class="btn" data-report="newmenu" data-report-note="${escapeHtml(state.query.trim())}">➕ Usulkan menu ini</button>`));
+        } else {
+          out.push(`<div class="cards">${results.slice(0, state.limit).map((r) => dishCard(r, tokens)).join("")}</div>`);
+          if (results.length > state.limit) out.push(`<div class="more"><button type="button" class="btn" data-action="more">Tampilkan lebih banyak</button></div>`);
+        }
+        out.push(`</section>`);
+      } else if (state.canteen === "ALL") {
+        const picks = dailyPicks(4);
+        out.push(`<section class="block"><div class="board">
+          <div class="side"><h2>Menu <em>andalan</em><br>hari ini</h2><p>Dipilih dari kantin yang sedang buka${maxPrice() < Infinity ? `, sesuai isi dompet` : ""}. Berganti setiap hari.</p></div>
+          <div>${picks.length ? `<div class="menu-cols">${picks.map((r) => entry(r, null, { noStar: true })).join("")}</div>` : `<p>Tidak ada menu yang cocok dengan budget${state.cat !== "ALL" ? " dan kategori" : ""} ini.</p>`}</div>
+        </div></section>`);
+        out.push(reportCtaHtml());
+      } else {
+        const c = canteenById[state.canteen];
+        const status = canteenStatus(c);
+        const all = TENANTS.filter((t) => t.faculty === c.id);
+        const stalls = all.filter((t) => ALL_ITEMS.some((e) => e.tenant === t && inScope(e)));
+        out.push(`<section class="block"><div class="block-head"><div><h2>${c.nickname ? `${escapeHtml(c.nickname)} <em>· ${escapeHtml(c.short)}</em>` : escapeHtml(c.name)}</h2>
+          <div class="block-sub">${c.nickname ? `${escapeHtml(c.name)} · ` : ""}${escapeHtml(c.area)} · <span class="dot ${status.key}"></span>${status.label}${c.hours ? ` · ${escapeHtml(c.hours)} WIB` : ""}</div></div>
+          <a class="btn" href="${mapsUrl(c)}" target="_blank" rel="noopener noreferrer">📍 Lokasi kantin</a></div>`);
+        if (!all.length) {
+          out.push(emptyHtml("Menunya belum ada.", "Data kantin ini sedang dikumpulkan. Kamu tahu menu di sini? Bantu kirimkan.",
+            `<button type="button" class="btn" data-report="newmenu" data-report-canteen="${c.id}">➕ Kirim menu kantin ini</button> <button type="button" class="btn" data-canteen="ALL">Lihat semua kantin</button>`));
+        } else if (!stalls.length) {
+          out.push(emptyHtml(state.cat !== "ALL" ? `Belum ada ${CATEGORY_PILLS.find((x) => x.id === state.cat).label.toLowerCase()} di sini.` : "Belum ada yang pas di dompet.",
+            state.cat !== "ALL" ? "Coba kategori lain atau geser budget ke kanan." : "Coba geser budget ke kanan.",
+            state.cat !== "ALL" ? `<button type="button" class="btn" data-cat="ALL">Semua kategori</button>` : ""));
+        } else {
+          out.push(`<div class="stalls">${stalls.map(stallHtml).join("")}</div>`);
+        }
+        out.push(`</section>`);
+      }
+      $("content").innerHTML = out.join("");
+    }
+
+    function stallHtml(t) {
+      const status = canteenStatus(canteenById[t.faculty]);
+      const items = ALL_ITEMS.filter((e) => e.tenant === t && inScope(e)).map((e) => ({ ...e, status }))
+        .sort((a, b) => (b.item.recommended ? 1 : 0) - (a.item.recommended ? 1 : 0));
+      const shown = items.slice(0, 5);
+      return `
+        <article class="stall">
+          <div class="stall-head"><div><span class="tag">STAN ${escapeHtml(t.booth)}</span><h3>${escapeHtml(t.name)}</h3><div class="kind">${CATEGORY_NAME[t.category] || ""}</div></div></div>
+          ${shown.map((r) => entry(r, null, { noWhere: true })).join("")}
+          <button type="button" class="all" data-tenant="${t.id}">${items.length > shown.length ? `Lihat ${items.length - shown.length} menu lainnya →` : "Lihat detail stan →"}</button>
+        </article>`;
+    }
+
+    /* =========================================================
+       PANEL STAN
+       ========================================================= */
+    let lastFocus = null;
+
+    function openTenant(tenantId, hitIdx) {
+      const tenant = TENANTS.find((t) => t.id === tenantId);
+      if (!tenant) return;
+      const canteen = canteenById[tenant.faculty];
+      const status = canteenStatus(canteen);
+      $("panelTag").textContent = `STAN ${tenant.booth} · ${(canteen ? canteen.short : tenant.faculty).toUpperCase()}`;
+      $("panelTitle").textContent = tenant.name;
+      $("panelSub").innerHTML = `${escapeHtml(canteen ? canteen.name : "")}<br><span class="dot ${status.key}"></span>${status.label}${canteen && canteen.hours ? ` · ${escapeHtml(canteen.hours)} WIB` : ""}`;
+      $("panelNotes").textContent = tenant.notes || "";
+      $("panelNotes").hidden = !tenant.notes;
+      panelState = { tenantId, hitIdx, reviewing: null, stars: 0 };
+      renderPanelMenu();
+      $("mapLink").href = mapsUrl(canteen);
+      $("mapLink").title = `Buka ${canteen ? canteen.name : "kantin"} di Google Maps`;
+
+      lastFocus = document.activeElement;
+      $("overlay").classList.add("show");
+      document.body.style.overflow = "hidden";
+      $("closeBtn").focus();
+      const hit = $("panelMenu").querySelector(".hit");
+      if (hit) hit.scrollIntoView({ block: "nearest" });
+    }
+
+    /* ---------- Lokasi & bagikan ---------- */
+    // Pakai `maps` di data kantin ("-6.3646,106.8286" atau URL Google Maps) untuk titik yang pasti;
+    // tanpa itu, Google Maps dicari berdasarkan nama kantin.
+    function mapsUrl(c) {
+      if (c && c.maps) {
+        if (/^https?:\/\//.test(c.maps)) return c.maps;
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.maps)}`;
+      }
+      const q = c ? `${c.name}, Universitas Indonesia, Depok` : "Universitas Indonesia, Depok";
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+    }
+
+    function stallLink(tenantId, idx) {
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("stan", tenantId);
+      if (idx >= 0) url.searchParams.set("menu", idx);
+      return url.toString();
+    }
+
+    async function shareStall() {
+      const tenant = TENANTS.find((t) => t.id === panelState.tenantId);
+      if (!tenant) return;
+      const c = canteenById[tenant.faculty];
+      const item = tenant.items[panelState.hitIdx];
+      const where = `${tenant.name} (Stan ${tenant.booth}, ${c ? c.nickname || c.name : ""})`;
+      const text = item
+        ? `Uy, makan yuk! ${item.name} ${rupiah(item.price)} di ${where}.`
+        : `Uy, makan yuk! Cek menu ${where}.`;
+      const url = stallLink(tenant.id, panelState.hitIdx);
+      if (navigator.share) {
+        try { await navigator.share({ title: "UI Makan Yuk", text, url }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      const full = `${text} ${url}`;
+      try {
+        await navigator.clipboard.writeText(full);
+        toast("Link disalin. Tempel ke chat temanmu! 🔗");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = full; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand && document.execCommand("copy");
+        ta.remove();
+        toast(ok ? "Link disalin. Tempel ke chat temanmu! 🔗" : "Gagal menyalin link.");
+      }
+    }
+
+    function closeTenant() {
+      $("overlay").classList.remove("show");
+      // Hapus ?stan=&menu= dari alamat supaya panel tidak terbuka lagi saat di-refresh
+      try {
+        const url = new URL(location.href);
+        if (url.searchParams.has("stan") || url.searchParams.has("menu")) {
+          url.searchParams.delete("stan"); url.searchParams.delete("menu");
+          history.replaceState(null, "", url);
+        }
+      } catch (e) { /* file:// */ }
+      document.body.style.overflow = "";
+      if (lastFocus) lastFocus.focus();
+    }
+
+    /* ---------- Menu di panel stan + ulasan ---------- */
+    let panelState = { tenantId: null, hitIdx: -1, reviewing: null, stars: 0 };
+
+    function renderPanelMenu() {
+      const tenant = TENANTS.find((t) => t.id === panelState.tenantId);
+      if (!tenant) return;
+      $("panelMenu").innerHTML = tenant.items.map((item, i) => {
+        const mine = Passport.review(tenant.id, i);
+        const editing = panelState.reviewing === i;
+        const line = mine
+          ? `<span class="rv-mine">Nilaimu ${"★".repeat(mine.stars)}${"☆".repeat(5 - mine.stars)}</span>${mine.text ? `<span>“${escapeHtml(mine.text)}”</span>` : ""}<button type="button" class="rv-link" data-rv="${i}">ubah</button>`
+          : `<button type="button" class="rv-link" data-rv="${i}">☆ Beri nilai</button>`;
+        const form = editing ? `
+          <div class="rv-form">
+            <div class="stars" role="radiogroup" aria-label="Bintang">
+              ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="${n <= panelState.stars ? "on" : ""}" data-star="${n}" aria-label="${n} bintang">★</button>`).join("")}
+            </div>
+            <input type="text" id="rvText" maxlength="140" placeholder="Komentar singkat (opsional), mis. sambalnya nampol" value="${escapeHtml(mine ? mine.text : "")}" />
+            <div class="acts">
+              <button type="button" class="btn-sm ghost" data-rv-cancel>Batal</button>
+              <button type="button" class="btn-sm" data-rv-save ${panelState.stars ? "" : "disabled"}>Simpan ulasan</button>
+            </div>
+          </div>` : "";
+        return `
+        <div class="entry ${i === panelState.hitIdx ? "hit" : ""} ${fits(item.price) ? "" : "dim"}">
+          <span class="top"><span class="nm">${escapeHtml(item.name)}${item.recommended ? '<span class="star">★ andalan</span>' : ""}</span><span class="lead"></span><span class="pr">${num(item.price)}</span></span>
+          ${item.note ? `<div class="where">${escapeHtml(item.note)}</div>` : ""}
+          <div class="rv-line">${line}${saveLinkHtml(tenant.id, i)}<button type="button" class="link-lapor" data-report-idx="${i}">lapor</button></div>
+          ${form}
+        </div>`;
+      }).join("");
+    }
+
+    $("panelMenu").addEventListener("click", (e) => {
+      const rv = e.target.closest("[data-rv]");
+      const star = e.target.closest("[data-star]");
+      if (rv) {
+        if (!Passport.profile()) return openPassport({ reason: "Masuk dulu untuk memberi ulasan." });
+        const i = Number(rv.dataset.rv);
+        const mine = Passport.review(panelState.tenantId, i);
+        panelState.reviewing = i;
+        panelState.stars = mine ? mine.stars : 0;
+        renderPanelMenu();
+        return;
+      }
+      if (star) {
+        panelState.stars = Number(star.dataset.star);
+        const text = $("rvText") ? $("rvText").value : "";
+        renderPanelMenu();
+        if ($("rvText")) $("rvText").value = text;
+        return;
+      }
+      if (e.target.closest("[data-rv-cancel]")) { panelState.reviewing = null; renderPanelMenu(); return; }
+      if (e.target.closest("[data-rv-save]")) {
+        const tenant = TENANTS.find((t) => t.id === panelState.tenantId);
+        const before = earnedBadgeIds();
+        Passport.saveReview(tenant.id, panelState.reviewing, tenant.faculty, panelState.stars, ($("rvText").value || "").trim());
+        panelState.reviewing = null;
+        renderPanelMenu();
+        afterPassportChange(before, "Ulasan tersimpan ✍️");
+      }
+    });
+
+    /* =========================================================
+       PASPOR KANTIN (gamifikasi)
+       Penyimpanan sekarang: localStorage (per perangkat).
+       Untuk login sungguhan & sinkron antar-perangkat, ganti isi
+       PassportStore.load/save dengan panggilan ke backend
+       (mis. Supabase/Firebase) — sisa kode tidak perlu diubah.
+       ========================================================= */
+    const PassportStore = {
+      KEY: "makandiui-passport-v1",
+      load() {
+        try { return JSON.parse(localStorage.getItem(this.KEY)) || null; } catch (e) { return null; }
+      },
+      save(data) {
+        try { localStorage.setItem(this.KEY, JSON.stringify(data)); } catch (e) { /* penyimpanan penuh/diblokir */ }
+      },
+    };
+
+    const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const fmtDate = (iso) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "2-digit" });
+
+    const Passport = (() => {
+      let data = PassportStore.load() || { profile: null, checkins: [], reviews: {} };
+      let demo = false;
+      const persist = () => { if (!demo) PassportStore.save(data); };
+      return {
+        isDemo: () => demo,
+        // Mode demo: data contoh di memori saja, tidak disimpan & tidak menimpa paspor asli
+        enterDemo() { demo = true; data = buildDemoPassport(); },
+        exitDemo() { demo = false; data = PassportStore.load() || { profile: null, checkins: [], reviews: {} }; },
+        profile: () => data.profile,
+        signIn(name) { data.profile = { name, since: new Date().toISOString() }; persist(); },
+        signOut() { data = { profile: null, checkins: [], reviews: {} }; persist(); },
+        checkins: () => data.checkins,
+        reviews: () => data.reviews,
+        review: (tenantId, idx) => data.reviews[`${tenantId}:${idx}`] || null,
+        checkedInToday: (canteenId) => data.checkins.some((c) => c.canteen === canteenId && c.day === todayKey()),
+        checkIn(canteenId) {
+          if (this.checkedInToday(canteenId)) return false;
+          data.checkins.push({ canteen: canteenId, day: todayKey(), at: new Date().toISOString() });
+          persist();
+          return true;
+        },
+        saveReview(tenantId, idx, canteenId, stars, text) {
+          data.reviews[`${tenantId}:${idx}`] = { canteen: canteenId, stars, text, at: new Date().toISOString() };
+          persist();
+        },
+        // Kantin yang "dikunjungi" = pernah check-in ATAU memberi ulasan; tanggal pertama
+        visited() {
+          const first = {};
+          const add = (id, at) => { if (!first[id] || at < first[id]) first[id] = at; };
+          data.checkins.forEach((c) => add(c.canteen, c.at));
+          Object.values(data.reviews).forEach((r) => add(r.canteen, r.at));
+          return first;
+        },
+      };
+    })();
+
+    /* ---------- Definisi lencana ---------- */
+    function passportStats() {
+      const visited = Passport.visited();
+      const faculties = new Set(Object.keys(visited).map((id) => FACULTY_OF[id]).filter(Boolean));
+      const perCanteen = {};
+      Passport.checkins().forEach((c) => { perCanteen[c.canteen] = (perCanteen[c.canteen] || 0) + 1; });
+      const reviews = Object.entries(Passport.reviews());
+      const cheapReviews = reviews.filter(([key]) => {
+        const [tid, idx] = key.split(":");
+        const t = TENANTS.find((x) => x.id === tid);
+        return t && t.items[Number(idx)] && t.items[Number(idx)].price <= 10000;
+      }).length;
+      return { visited, faculties, perCanteen, reviewCount: reviews.length, cheapReviews, checkinCount: Passport.checkins().length };
+    }
+
+    function badgeList() {
+      const st = passportStats();
+      const best = Object.entries(st.perCanteen).sort((a, b) => b[1] - a[1])[0];
+      const list = [
+        { id: "first", ic: "🎟️", name: "Cap Pertama", desc: "Check-in atau beri ulasan pertama kali.", cur: Object.keys(st.visited).length, goal: 1 },
+        { id: "explorer", ic: "🧭", name: "UI Culinary Explorer", desc: "Cicipi makanan di 6 fakultas berbeda.", cur: st.faculties.size, goal: 6 },
+        { id: "critic", ic: "✍️", name: "Kritikus Kantin", desc: "Tulis 10 ulasan menu.", cur: st.reviewCount, goal: 10 },
+        { id: "tua", ic: "🪫", name: "Pejuang Tanggal Tua", desc: "Ulas 5 menu seharga ≤ Rp10.000.", cur: st.cheapReviews, goal: 5 },
+        { id: "grand", ic: "🚌", name: "Satu Putaran Bikun", desc: `Kunjungi semua ${CANTEENS.length} kantin di rute.`, cur: Object.keys(st.visited).length, goal: CANTEENS.length },
+      ];
+      // "<Kantin> Regular": 5 check-in di kantin yang sama (bisa didapat untuk tiap kantin)
+      const regulars = Object.entries(st.perCanteen).filter(([, n]) => n >= 5);
+      regulars.forEach(([id]) => {
+        const c = canteenById[id];
+        list.push({ id: `regular-${id}`, ic: "🏠", name: `${c ? c.nickname || c.short : id} Regular`, desc: `5× check-in di ${c ? c.name : id}.`, cur: 5, goal: 5 });
+      });
+      if (!regulars.length) {
+        const c = best ? canteenById[best[0]] : null;
+        list.push({ id: "regular", ic: "🏠", name: c ? `${c.nickname || c.short} Regular` : "Pelanggan Setia", desc: "5× check-in di kantin yang sama (hari berbeda).", cur: best ? best[1] : 0, goal: 5 });
+      }
+      return list.map((b) => ({ ...b, got: b.cur >= b.goal }));
+    }
+    const earnedBadgeIds = () => new Set(badgeList().filter((b) => b.got).map((b) => b.id));
+
+    /* ---------- Data contoh untuk presentasi (mode demo) ---------- */
+    function buildDemoPassport() {
+      const now = Date.now();
+      const daysAgo = (d, h = 12) => { const t = new Date(now - d * 864e5); t.setHours(h, 15, 0, 0); return t; };
+      const ci = (canteen, d) => { const t = daysAgo(d); return { canteen, day: todayKey(t), at: t.toISOString() }; };
+      const checkins = [
+        ci("fasilkom-baru", 34), ci("fasilkom-baru", 27), ci("fasilkom-baru", 20), ci("fasilkom-baru", 13), ci("fasilkom-baru", 6), ci("fasilkom-baru", 1),
+        ci("ft", 31), ci("ft", 9), ci("fmipa", 24), ci("feb", 18), ci("fib", 15), ci("psikologi", 11), ci("perpus", 4),
+      ];
+      // Ulasan contoh: 3 menu hemat (≤10rb) di KanCil + 1 menu tiap kantin lain yang punya data
+      const pickItems = [];
+      const cheap = ALL_ITEMS.filter((e) => e.tenant.faculty === "fasilkom-baru" && e.item.price <= 10000);
+      const seenTenant = new Set();
+      cheap.forEach((e) => { if (pickItems.length < 3 && !seenTenant.has(e.tenant.id)) { seenTenant.add(e.tenant.id); pickItems.push(e); } });
+      ["ft", "fmipa", "feb", "fib"].forEach((id) => {
+        const e = ALL_ITEMS.find((x) => x.tenant.faculty === id && x.item.recommended) || ALL_ITEMS.find((x) => x.tenant.faculty === id);
+        if (e) pickItems.push(e);
+      });
+      const notes = ["Murah, porsi aman buat kelas pagi", "Rasanya konsisten, antre sebentar", "Andalan tanggal tua", "Porsinya mantap, sambalnya nampol", "Worth it buat makan siang", "Kuahnya seger", "Enak, tapi agak lama"];
+      const starsList = [5, 4, 4, 5, 4, 5, 3];
+      const reviews = {};
+      pickItems.forEach((e, i) => {
+        reviews[`${e.tenant.id}:${e.idx}`] = { canteen: e.tenant.faculty, stars: starsList[i % starsList.length], text: notes[i % notes.length], at: daysAgo(30 - i * 4).toISOString() };
+      });
+      return { profile: { name: "Anak UI", since: daysAgo(35).toISOString() }, checkins, reviews };
+    }
+
+    function startDemo() {
+      Passport.enterDemo();
+      updatePassBtn();
+      render();
+      openPassport();
+    }
+    function stopDemo() {
+      Passport.exitDemo();
+      updatePassBtn();
+      render();
+      closePassport();
+      toast("Mode demo selesai.");
+    }
+
+    /* ---------- UI paspor ---------- */
+    const STAMP_COLORS = ["#d9472b", "#1f3a2c", "#7a4b12", "#2d4f8a", "#8a2d5a", "#3d6b2f"];
+    let newStamp = null;
+
+    function updatePassBtn() {
+      const n = Object.keys(Passport.visited()).length;
+      $("passCount").textContent = `${n}/${CANTEENS.length}`;
+      $("passBtn").classList.toggle("demo", Passport.isDemo());
+      $("passBtn").title = Passport.isDemo() ? "Mode demo (data contoh)" : "";
+    }
+
+    function openPassport(opts = {}) {
+      const panel = $("ppPanel");
+      const profile = Passport.profile();
+      if (!profile) {
+        panel.innerHTML = `
+          <div class="pp-cover"><div class="kick">Paspor Kantin UI</div><h3>Kumpulkan <em>cap</em><br>dari tiap kantin.</h3>
+            <button type="button" class="x" data-pp-close aria-label="Tutup">×</button></div>
+          <form class="pp-login" id="ppLogin">
+            <p>${escapeHtml(opts.reason || "Beri nilai menu di kantin fakultas mana pun untuk dapat cap dan lencana, seperti “UI Culinary Explorer”.")}</p>
+            <input id="ppName" required maxlength="32" placeholder="Nama panggilanmu" autocomplete="nickname" />
+            <button type="submit" class="shake">Buat paspor</button>
+            <button type="button" class="btn" data-pp-demo style="justify-content:center">👀 Lihat contoh paspor (demo)</button>
+            <div class="fine">Paspor disimpan di perangkat ini saja (belum ada akun online).</div>
+          </form>`;
+        $("ppLogin").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = $("ppName").value.trim();
+          if (!name) return;
+          Passport.signIn(name);
+          toast(`Paspor dibuat. Selamat berburu cap, ${name}!`);
+          if (opts.then) { closePassport(); opts.then(); } else openPassport();
+        });
+      } else {
+        const st = passportStats();
+        const badges = badgeList();
+        panel.innerHTML = `
+          <div class="pp-cover">
+            <div class="kick">Paspor Kantin UI · No. ${Passport.isDemo() ? "000142" : escapeHtml(String(new Date(profile.since).getTime()).slice(-6))}${Passport.isDemo() ? ' · <span class="demo-tag">CONTOH</span>' : ""}</div>
+            <h3>${escapeHtml(profile.name)}</h3>
+            <div class="who">Pemegang sejak ${fmtDate(profile.since)}</div>
+            <button type="button" class="x" data-pp-close aria-label="Tutup">×</button>
+            <div class="pp-stats">
+              <div><b>${Object.keys(st.visited).length}/${CANTEENS.length}</b><span>kantin dikunjungi</span></div>
+              <div><b>${st.faculties.size}</b><span>fakultas</span></div>
+              <div><b>${badges.filter((b) => b.got).length}</b><span>lencana</span></div>
+            </div>
+          </div>
+          <div class="pp-body">
+            <div class="pp-h">Cap kantin</div>
+            <div class="stamps">${CANTEENS.map((c, i) => {
+              const at = st.visited[c.id];
+              const style = at ? `--sc:${STAMP_COLORS[i % STAMP_COLORS.length]};--rot:${((i * 37) % 22) - 11}deg` : "";
+              return `<div class="stamp ${at ? "got" : ""} ${newStamp === c.id ? "new" : ""}" style="${style}" title="${escapeHtml(c.name)}">
+                <div class="seal">${escapeHtml(c.nickname || c.short)}${at ? `<small>${fmtDate(at)}</small>` : ""}</div>
+                <div class="lbl">${escapeHtml(c.short)}</div></div>`;
+            }).join("")}</div>
+            <div class="pp-h">Lencana</div>
+            <div class="badges">${badges.map((b) => `
+              <div class="badge ${b.got ? "got" : ""}">
+                <div class="ic">${b.ic}</div>
+                <div class="bt"><div class="bn">${escapeHtml(b.name)}</div><div class="bd">${escapeHtml(b.desc)}</div>
+                  ${b.got ? "" : `<div class="bar"><i style="width:${Math.min(100, (b.cur / b.goal) * 100)}%"></i></div>`}</div>
+                ${b.got ? `<span class="when">✓ Didapat</span>` : `<span class="when" style="color:var(--muted)">${Math.min(b.cur, b.goal)}/${b.goal}</span>`}
+              </div>`).join("")}</div>
+            <div class="pp-foot"><span>${st.checkinCount} check-in · ${st.reviewCount} ulasan</span>${Passport.isDemo() ? '<button type="button" data-pp-demo-exit>Keluar dari mode demo</button>' : '<button type="button" data-pp-signout>Hapus paspor dari perangkat ini</button>'}</div>
+          </div>`;
+        newStamp = null;
+      }
+      $("ppOverlay").classList.add("show");
+      document.body.style.overflow = "hidden";
+      const first = panel.querySelector("input, [data-pp-close]");
+      if (first) first.focus();
+    }
+
+    function closePassport() {
+      $("ppOverlay").classList.remove("show");
+      if (!$("overlay").classList.contains("show")) document.body.style.overflow = "";
+    }
+
+    function afterPassportChange(beforeBadges, message) {
+      updatePassBtn();
+      render();
+      const gained = badgeList().filter((b) => b.got && !beforeBadges.has(b.id));
+      if (gained.length) {
+        toast(`🏅 Lencana baru: ${gained.map((b) => b.name).join(", ")}`);
+        // Buka paspor sebentar lagi, tapi jangan muncul tiba-tiba kalau user sudah pindah/menutup panel
+        const fromPanel = $("overlay").classList.contains("show");
+        setTimeout(() => {
+          const others = [...document.querySelectorAll(".overlay.show")].filter((o) => o.id !== "overlay");
+          if (!others.length && (!fromPanel || $("overlay").classList.contains("show"))) openPassport();
+        }, 900);
+      } else {
+        toast(message);
+      }
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    $("passBtn").addEventListener("click", () => openPassport());
+    $("ppOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "ppOverlay" || e.target.closest("[data-pp-close]")) return closePassport();
+      if (e.target.closest("[data-pp-demo]")) return startDemo();
+      if (e.target.closest("[data-pp-demo-exit]")) return stopDemo();
+      if (e.target.closest("[data-pp-signout]")) {
+        if (confirm("Hapus paspor, cap, dan ulasanmu dari perangkat ini?")) {
+          Passport.signOut(); updatePassBtn(); render(); closePassport(); toast("Paspor dihapus.");
+        }
+      }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("ppOverlay").classList.contains("show")) closePassport(); });
+
+    /* =========================================================
+       LAPORKAN PERUBAHAN — MOCKUP
+       Formulir ini belum mengirim/menyimpan apa pun. Untuk versi
+       nyata, kirim objek `report` di submitReport() ke backend
+       (mis. Google Form/Sheets, Supabase, atau email).
+       ========================================================= */
+    const REPORT_TYPES = [
+      { id: "price",   icon: "💸", label: "Harga berubah" },
+      { id: "gone",    icon: "🚫", label: "Menu sudah tidak ada" },
+      { id: "newmenu", icon: "➕", label: "Menu baru" },
+      { id: "hours",   icon: "🕒", label: "Jam buka salah" },
+      { id: "moved",   icon: "📍", label: "Stan pindah" },
+      { id: "closed",  icon: "🏪", label: "Stan tutup permanen" },
+      { id: "other",   icon: "💬", label: "Lainnya" },
+    ];
+    const NEEDS = {
+      price:   { stall: true, item: true, price: true },
+      gone:    { stall: true, item: true },
+      newmenu: { stall: true, allowNewStall: true, newItem: true },
+      hours:   { hours: true },
+      moved:   { stall: true, noteRequired: true, notePh: "Sekarang pindah ke mana? Mis. dari Stan C2 ke D4" },
+      closed:  { stall: true },
+      other:   { stall: false, optionalStall: true, noteRequired: true, notePh: "Ceritakan apa yang tidak sesuai" },
+    };
+    let rp = null;   // state formulir
+    let reportCounter = 41;
+
+    function reportCtaHtml() {
+      return `<section class="block"><div class="report-cta">
+        <div><h3>Ada yang <em>beda</em> di kantin?</h3>
+          <p>Harga naik, menu habis, atau stan pindah tempat? Kabari kami biar datanya tetap akurat buat semua.</p></div>
+        <button type="button" class="shake" style="margin:0;width:auto;padding:12px 20px" data-report="">✏️ Laporkan perubahan</button>
+        <div class="quick">${REPORT_TYPES.slice(0, 5).map((t) => `<button type="button" class="chip" data-report="${t.id}">${t.icon} ${t.label}</button>`).join("")}</div>
+      </div></section>`;
+    }
+
+    function openReport(pre = {}) {
+      const firstCanteen = pre.canteen || (state.canteen !== "ALL" ? state.canteen : "");
+      rp = {
+        type: pre.type || "", canteen: firstCanteen, stall: pre.stall || "", item: pre.item ?? "",
+        newStall: "", newName: pre.note && pre.type === "newmenu" ? pre.note : "", newPrice: "", price: "",
+        open: "", close: "", note: "", when: "today", name: "", photo: null, errors: {}, done: null,
+      };
+      if (rp.stall && !rp.canteen) {
+        const t = TENANTS.find((x) => x.id === rp.stall);
+        if (t) rp.canteen = t.faculty;
+      }
+      renderReport();
+      $("rpOverlay").classList.add("show");
+      document.body.style.overflow = "hidden";
+      const focusEl = $("rpPanel").querySelector(rp.type ? "select, input[type=text]" : ".choice input");
+      if (focusEl) focusEl.focus();
+    }
+
+    function closeReport() {
+      $("rpOverlay").classList.remove("show");
+      if (!$("overlay").classList.contains("show") && !$("ppOverlay").classList.contains("show")) document.body.style.overflow = "";
+    }
+
+    function fieldHtml(key, label, control, opts = {}) {
+      const err = rp.errors[key];
+      return `<div class="fld ${err ? "invalid" : ""}" data-fld="${key}">
+        <label ${opts.for ? `for="${opts.for}"` : ""}>${label}${opts.optional ? ' <span class="opt">(opsional)</span>' : ""}</label>
+        ${control}${opts.hint ? `<div class="hint">${opts.hint}</div>` : ""}${err ? `<div class="err">${err}</div>` : ""}
+      </div>`;
+    }
+
+    function renderReport() {
+      const panel = $("rpPanel");
+      if (rp.done) return renderReportDone();
+      const need = NEEDS[rp.type] || {};
+      const c = canteenById[rp.canteen];
+      const stalls = TENANTS.filter((t) => t.faculty === rp.canteen);
+      const stall = TENANTS.find((t) => t.id === rp.stall);
+      const item = stall && rp.item !== "" ? stall.items[Number(rp.item)] : null;
+
+      const typeCtl = `<div class="choice" role="radiogroup">${REPORT_TYPES.map((t) => `
+        <label><input type="radio" name="rpType" value="${t.id}" ${rp.type === t.id ? "checked" : ""} /><span>${t.icon} ${t.label}</span></label>`).join("")}</div>`;
+
+      const parts = [fieldHtml("type", "Apa yang berubah?", typeCtl)];
+
+      if (rp.type) {
+        parts.push(fieldHtml("canteen", "Kantin", `<select id="rpCanteen"><option value="">Pilih kantin…</option>${CANTEENS.map((x) =>
+          `<option value="${x.id}" ${x.id === rp.canteen ? "selected" : ""}>${escapeHtml(x.nickname ? `${x.nickname} (${x.short})` : x.name)}</option>`).join("")}</select>`, { for: "rpCanteen" }));
+
+        if ((need.stall || need.optionalStall) && rp.canteen) {
+          const opts = stalls.map((t) => `<option value="${t.id}" ${t.id === rp.stall ? "selected" : ""}>Stan ${escapeHtml(t.booth)} · ${escapeHtml(t.name)}</option>`).join("");
+          const extra = need.allowNewStall ? `<option value="__new" ${rp.stall === "__new" ? "selected" : ""}>➕ Stan belum ada di daftar</option>` : "";
+          parts.push(fieldHtml("stall", "Stan", `<select id="rpStall"><option value="">${stalls.length ? "Pilih stan…" : "Belum ada stan terdaftar"}</option>${opts}${extra}</select>`,
+            { for: "rpStall", optional: need.optionalStall }));
+          if (rp.stall === "__new") {
+            parts.push(fieldHtml("newStall", "Nama stan", `<input type="text" id="rpNewStall" maxlength="60" placeholder="Mis. Warung Mas Budi (Stan B5)" value="${escapeHtml(rp.newStall)}" />`, { for: "rpNewStall" }));
+          }
+        }
+
+        if (need.item && stall) {
+          parts.push(fieldHtml("item", "Menu", `<select id="rpItem"><option value="">Pilih menu…</option>${stall.items.map((it, i) =>
+            `<option value="${i}" ${String(i) === String(rp.item) ? "selected" : ""}>${escapeHtml(it.name)} · ${rupiah(it.price)}</option>`).join("")}</select>`, { for: "rpItem" }));
+        }
+
+        if (need.price && item) {
+          parts.push(fieldHtml("price", "Harga sebenarnya", `<div class="money"><span>Rp</span><input type="number" id="rpPrice" inputmode="numeric" min="500" step="500" placeholder="${item.price}" value="${escapeHtml(rp.price)}" /></div>`,
+            { for: "rpPrice", hint: `Di UI Makan Yuk tertulis <b>${rupiah(item.price)}</b>.` }));
+        }
+
+        if (need.newItem && (stall || rp.stall === "__new" || (rp.canteen && !stalls.length))) {
+          parts.push(`<div class="row2">
+            ${fieldHtml("newName", "Nama menu", `<input type="text" id="rpNewName" maxlength="80" placeholder="Mis. Ayam Bakar Madu Jumbo" value="${escapeHtml(rp.newName)}" />`, { for: "rpNewName" })}
+            ${fieldHtml("newPrice", "Harga", `<div class="money"><span>Rp</span><input type="number" id="rpNewPrice" inputmode="numeric" min="500" step="500" placeholder="18000" value="${escapeHtml(rp.newPrice)}" /></div>`, { for: "rpNewPrice" })}
+          </div>`);
+        }
+
+        if (need.hours && c) {
+          parts.push(`<div class="row2">
+            ${fieldHtml("open", "Jam buka", `<input type="time" id="rpOpen" value="${escapeHtml(rp.open)}" />`, { for: "rpOpen" })}
+            ${fieldHtml("close", "Jam tutup", `<input type="time" id="rpClose" value="${escapeHtml(rp.close)}" />`, { for: "rpClose" })}
+          </div><div class="hint" style="margin-top:-10px;font-size:12px;color:var(--muted)">Saat ini tertulis: <b>${c.hours ? `${escapeHtml(c.hours)} WIB` : "belum ada"}</b>.</div>`);
+        }
+
+        parts.push(fieldHtml("note", need.noteRequired ? "Keterangan" : "Keterangan tambahan",
+          `<textarea id="rpNote" maxlength="400" placeholder="${escapeHtml(need.notePh || "Mis. harga naik sejak minggu lalu, porsinya juga lebih kecil")}">${escapeHtml(rp.note)}</textarea>`,
+          { for: "rpNote", optional: !need.noteRequired }));
+
+        parts.push(fieldHtml("photo", "Foto bukti", `<label class="drop">${rp.photo ? `<img src="${rp.photo}" alt="Pratinjau foto" />` : "📷"}
+          <span>${rp.photo ? "Ganti foto" : "Tambahkan foto menu, papan harga, atau stan"}</span><input type="file" id="rpPhoto" accept="image/*" /></label>`, { optional: true }));
+
+        parts.push(fieldHtml("when", "Kapan kamu lihat?", `<div class="choice">${[["today", "Hari ini"], ["yesterday", "Kemarin"], ["week", "Minggu ini"], ["older", "Lebih lama"]].map(([v, l]) =>
+          `<label><input type="radio" name="rpWhen" value="${v}" ${rp.when === v ? "checked" : ""} /><span>${l}</span></label>`).join("")}</div>`));
+
+        parts.push(fieldHtml("name", "Nama kamu", `<input type="text" id="rpName" maxlength="40" placeholder="Boleh dikosongkan (anonim)" value="${escapeHtml(rp.name)}" />`, { for: "rpName", optional: true }));
+      }
+
+      panel.innerHTML = `
+        <div class="rp-head"><div><span class="mock-tag">MOCKUP</span>
+          <h3 id="rpTitle">Laporkan <em>perubahan</em></h3>
+          <p>Bantu jaga info harga, menu, dan lokasi tetap akurat.</p></div>
+          <button type="button" class="x" data-rp-close aria-label="Tutup">×</button></div>
+        <form class="rp-body" id="rpForm" novalidate>${parts.join("")}</form>
+        <div class="rp-foot"><small>Mockup: laporan belum benar-benar dikirim.</small>
+          <button type="submit" form="rpForm" class="btn btn-dark" ${rp.type ? "" : "disabled"}>Kirim laporan</button></div>`;
+    }
+
+    function readReportInputs() {
+      const v = (id) => ($(id) ? $(id).value : undefined);
+      const set = (k, id) => { const x = v(id); if (x !== undefined) rp[k] = x.trim ? x.trim() : x; };
+      set("newStall", "rpNewStall"); set("newName", "rpNewName"); set("newPrice", "rpNewPrice"); set("price", "rpPrice");
+      set("open", "rpOpen"); set("close", "rpClose"); set("note", "rpNote"); set("name", "rpName");
+      const when = $("rpPanel").querySelector('input[name="rpWhen"]:checked');
+      if (when) rp.when = when.value;
+    }
+
+    function validateReport() {
+      const need = NEEDS[rp.type] || {};
+      const e = {};
+      const stall = TENANTS.find((t) => t.id === rp.stall);
+      if (!rp.type) e.type = "Pilih jenis laporan.";
+      if (!rp.canteen) e.canteen = "Pilih kantinnya.";
+      if (need.stall && rp.canteen && !rp.stall) {
+        const hasStalls = TENANTS.some((t) => t.faculty === rp.canteen);
+        if (hasStalls || !need.allowNewStall) e.stall = hasStalls ? "Pilih stannya." : "Kantin ini belum punya stan terdaftar. Pilih “Lainnya” untuk melapor.";
+      }
+      if (rp.stall === "__new" && !rp.newStall) e.newStall = "Tulis nama stannya.";
+      if (need.item && stall && rp.item === "") e.item = "Pilih menunya.";
+      if (need.price && stall && rp.item !== "") {
+        const n = Number(rp.price);
+        if (!n || n < 500) e.price = "Isi harga yang benar, mis. 18000.";
+        else if (n === stall.items[Number(rp.item)].price) e.price = "Harganya sama dengan yang tertulis.";
+      }
+      if (need.newItem) {
+        if (!rp.newName) e.newName = "Tulis nama menunya.";
+        if (!Number(rp.newPrice) || Number(rp.newPrice) < 500) e.newPrice = "Isi harganya.";
+      }
+      if (need.hours) {
+        if (!rp.open) e.open = "Isi jam buka.";
+        if (!rp.close) e.close = "Isi jam tutup.";
+        if (rp.open && rp.close && rp.close <= rp.open) e.close = "Jam tutup harus setelah jam buka.";
+      }
+      if (need.noteRequired && !rp.note) e.note = "Tulis keterangannya.";
+      return e;
+    }
+
+    function submitReport() {
+      readReportInputs();
+      rp.errors = validateReport();
+      if (Object.keys(rp.errors).length) {
+        renderReport();
+        const bad = $("rpPanel").querySelector(".fld.invalid");
+        if (bad) { bad.scrollIntoView({ block: "center", behavior: "smooth" }); const ctl = bad.querySelector("input, select, textarea"); if (ctl) ctl.focus({ preventScroll: true }); }
+        return;
+      }
+      const stall = TENANTS.find((t) => t.id === rp.stall);
+      const item = stall && rp.item !== "" ? stall.items[Number(rp.item)] : null;
+      const c = canteenById[rp.canteen];
+      const type = REPORT_TYPES.find((t) => t.id === rp.type);
+      const lines = [];
+      if (stall) lines.push(["Stan", `${stall.booth} · ${stall.name}`]);
+      if (rp.stall === "__new") lines.push(["Stan baru", rp.newStall]);
+      if (item) lines.push(["Menu", item.name]);
+      if (rp.type === "price") lines.push(["Harga", `${rupiah(item.price)} → ${rupiah(Number(rp.price))}`]);
+      if (rp.type === "newmenu") lines.push(["Menu baru", `${rp.newName} · ${rupiah(Number(rp.newPrice))}`]);
+      if (rp.type === "hours") lines.push(["Jam", `${rp.open.replace(":", ".")} - ${rp.close.replace(":", ".")}`]);
+      // Objek laporan yang nanti dikirim ke backend
+      const report = { id: `UMY-${String(++reportCounter).padStart(4, "0")}`, type: rp.type, canteen: rp.canteen, stall: rp.stall, item: rp.item,
+        price: rp.price, newStall: rp.newStall, newName: rp.newName, newPrice: rp.newPrice, open: rp.open, close: rp.close,
+        note: rp.note, when: rp.when, name: rp.name, hasPhoto: !!rp.photo, at: new Date().toISOString() };
+      rp.done = { report, type, c, lines };
+      renderReport();
+    }
+
+    function renderReportDone() {
+      const { report, type, c, lines } = rp.done;
+      $("rpPanel").innerHTML = `
+        <div class="rp-done">
+          <div style="font-size:42px">🙌</div>
+          <div class="big">Makasih, ${escapeHtml(report.name || "kamu")}!</div>
+          <p>Laporanmu akan dicek dulu sebelum datanya diperbarui.</p>
+          <div class="receipt">
+            <div class="c big">LAPORAN DITERIMA</div>
+            <div class="c sm">No. ${report.id} · ${new Date(report.at).toLocaleString("id-ID", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
+            <div class="hr"></div>
+            <div class="row"><span>Jenis</span><span>${type.icon} ${escapeHtml(type.label)}</span></div>
+            <div class="row"><span>Kantin</span><span>${escapeHtml(c ? c.nickname || c.short : "-")}</span></div>
+            ${lines.map(([k, v]) => `<div class="row"><span>${escapeHtml(k)}</span><span style="text-align:right">${escapeHtml(v)}</span></div>`).join("")}
+            ${report.note ? `<div class="hr"></div><div class="sm">“${escapeHtml(report.note)}”</div>` : ""}
+            <div class="hr"></div>
+            <div class="row sm"><span>Status</span><span>Menunggu dicek</span></div>
+          </div>
+          <p style="font-size:12px;color:var(--faint)">Mockup: laporan ini tidak dikirim atau disimpan.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button type="button" class="btn" data-rp-again>Laporkan hal lain</button>
+            <button type="button" class="btn btn-dark" data-rp-close>Selesai</button>
+          </div>
+        </div>`;
+    }
+
+    // ---- event formulir ----
+    $("rpOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "rpOverlay" || e.target.closest("[data-rp-close]")) return closeReport();
+      if (e.target.closest("[data-rp-again]")) return openReport({ canteen: rp.canteen });
+    });
+    $("rpOverlay").addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.name === "rpType") { readReportInputs(); rp.type = t.value; rp.errors = {}; renderReport(); return; }
+      if (t.id === "rpCanteen") { readReportInputs(); rp.canteen = t.value; rp.stall = ""; rp.item = ""; delete rp.errors.canteen; renderReport(); return; }
+      if (t.id === "rpStall") { readReportInputs(); rp.stall = t.value; rp.item = ""; delete rp.errors.stall; renderReport(); return; }
+      if (t.id === "rpItem") { readReportInputs(); rp.item = t.value; delete rp.errors.item; renderReport(); return; }
+      if (t.id === "rpPhoto" && t.files && t.files[0]) {
+        const file = t.files[0];
+        if (!file.type.startsWith("image/")) return toast("File harus berupa gambar.");
+        const reader = new FileReader();
+        reader.onload = () => { readReportInputs(); rp.photo = reader.result; renderReport(); };
+        reader.readAsDataURL(file);
+      }
+    });
+    $("rpOverlay").addEventListener("submit", (e) => { e.preventDefault(); submitReport(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("rpOverlay").classList.contains("show")) { e.stopImmediatePropagation(); closeReport(); } }, true);
+
+    // ---- pintu masuk formulir ----
+    document.addEventListener("click", (e) => {
+      const r = e.target.closest("[data-report]");
+      if (r) {
+        e.stopPropagation();
+        return openReport({ type: r.dataset.report || "", canteen: r.dataset.reportCanteen || "", note: r.dataset.reportNote || "" });
+      }
+      const ri = e.target.closest("[data-report-idx]");
+      if (ri) return openReport({ type: "price", stall: panelState.tenantId, item: ri.dataset.reportIdx });
+      if (e.target.closest("[data-report-stall]")) return openReport({ stall: panelState.tenantId });
+    }, true);
+
+    /* =========================================================
+       PETA KANTIN (Leaflet + OpenStreetMap, dimuat saat dibuka)
+       Titik kantin diambil dari field `maps` di CANTEENS:
+       "-6.3646,106.8286" atau link Google Maps yang memuat "@lat,lng".
+       Kantin tanpa koordinat tetap ada di daftar, tanpa pin.
+       ========================================================= */
+    const UI_CENTER = [-6.3628, 106.8269]; // pusat kampus UI Depok (tampilan awal saja)
+    let leafletMap = null, leafletLoading = null, mapMarkers = {};
+    function coordsOf(c) {
+      if (!c || !c.maps) return null;
+      const m = String(c.maps).match(/@?(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+      return m ? [Number(m[1]), Number(m[2])] : null;
+    }
+    function loadLeaflet() {
+      if (window.L) return Promise.resolve();
+      if (leafletLoading) return leafletLoading;
+      leafletLoading = new Promise((resolve, reject) => {
+        const css = document.createElement("link");
+        css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        css.integrity = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="; css.crossOrigin = "";
+        document.head.appendChild(css);
+        const js = document.createElement("script");
+        js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        js.integrity = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="; js.crossOrigin = "";
+        js.onload = resolve; js.onerror = () => { leafletLoading = null; reject(); };
+        document.head.appendChild(js);
+      });
+      return leafletLoading;
+    }
+    const itemCount = (id) => TENANTS.filter((t) => t.faculty === id).reduce((n, t) => n + t.items.length, 0);
+    function mapPopup(c) {
+      const st = canteenStatus(c), n = itemCount(c.id);
+      return `<div class="pop-nm">${escapeHtml(c.nickname ? `${c.nickname} (${c.short})` : c.name)}</div>
+        <div class="pop-meta">${escapeHtml(st.label)}${c.hours ? ` · ${escapeHtml(c.hours)}` : ""} · ${n ? `${n} menu` : "menu segera"}</div>
+        <div class="pop-act">${n ? `<button type="button" data-map-go="${c.id}">Lihat menu</button>` : ""}<a href="${mapsUrl(c)}" target="_blank" rel="noopener">Rute di Google Maps</a></div>`;
+    }
+    function renderMapList(activeId) {
+      const pinned = CANTEENS.filter((c) => coordsOf(c)).length;
+      $("mapSub").textContent = `${CANTEENS.length} kantin · ${pinned} sudah ada titiknya di peta`;
+      let k = 0;
+      $("mapList").innerHTML = CANTEENS.map((c) => {
+        const has = coordsOf(c), st = canteenStatus(c), n = itemCount(c.id);
+        if (has) k++;
+        return `<button type="button" class="map-row ${c.id === activeId ? "on" : ""}" data-map-row="${c.id}">
+          <span class="pin ${has ? "" : "nopin"}">${has ? k : "?"}</span>
+          <span><div class="nm">${escapeHtml(c.nickname ? `${c.nickname} (${c.short})` : c.name)}</div>
+            <div class="meta">${escapeHtml(st.label)} · ${n ? `${n} menu` : "menu segera"}${has ? "" : " · belum ada titik"}</div></span>
+          <span class="go">${has ? "Lihat" : "Maps ↗"}</span></button>`;
+      }).join("");
+      const hint = $("mapHint");
+      hint.hidden = pinned === CANTEENS.length;
+      hint.innerHTML = pinned ? `${CANTEENS.length - pinned} kantin belum punya titik. Klik namanya untuk mencarinya di Google Maps.`
+        : `Titik kantin belum diisi. Klik nama kantin di daftar untuk membukanya di Google Maps.`;
+    }
+    async function openMap(focusId) {
+      $("mapOverlay").classList.add("show");
+      document.body.style.overflow = "hidden";
+      renderMapList(focusId);
+      try { await loadLeaflet(); } catch {
+        $("mapFallback").innerHTML = "Peta tidak bisa dimuat (cek koneksi internet).<br/>Daftar kantin di samping tetap bisa dibuka di Google Maps.";
+        return;
+      }
+      $("mapFallback").hidden = true;
+      if (!leafletMap) {
+        leafletMap = L.map("campusMap", { zoomControl: true, attributionControl: true }).setView(UI_CENTER, 16);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(leafletMap);
+        let k = 0;
+        CANTEENS.forEach((c) => {
+          const at = coordsOf(c);
+          if (!at) return;
+          k++;
+          const cls = !itemCount(c.id) ? "nodata" : canteenStatus(c).key === "closed" ? "closed" : "";
+          const icon = L.divIcon({ className: "", html: `<div class="cmark ${cls}"><span>${k}</span></div>`, iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28] });
+          mapMarkers[c.id] = L.marker(at, { icon, title: c.name }).addTo(leafletMap).bindPopup(() => mapPopup(c));
+        });
+        const pts = Object.values(mapMarkers).map((m) => m.getLatLng());
+        if (pts.length > 1) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.15));
+      }
+      setTimeout(() => {
+        leafletMap.invalidateSize();
+        if (focusId && mapMarkers[focusId]) { leafletMap.setView(mapMarkers[focusId].getLatLng(), 17); mapMarkers[focusId].openPopup(); }
+      }, 60);
+    }
+    function closeMap() {
+      $("mapOverlay").classList.remove("show");
+      if (![...document.querySelectorAll(".overlay")].some((o) => o.classList.contains("show"))) document.body.style.overflow = "";
+    }
+    document.addEventListener("click", (e) => {
+      const open = e.target.closest("[data-open-map]");
+      if (open) return openMap(open.dataset.openMap || (state.canteen !== "ALL" ? state.canteen : ""));
+      if (!e.target.closest("#mapOverlay")) return;
+      if (e.target.id === "mapOverlay" || e.target.closest("[data-map-close]")) return closeMap();
+      const go = e.target.closest("[data-map-go]");
+      if (go) { closeMap(); update({ canteen: go.dataset.mapGo }); $("content").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      const row = e.target.closest("[data-map-row]");
+      if (row) {
+        const id = row.dataset.mapRow, c = canteenById[id];
+        renderMapList(id);
+        if (leafletMap && mapMarkers[id]) { leafletMap.setView(mapMarkers[id].getLatLng(), 17); mapMarkers[id].openPopup(); }
+        else window.open(mapsUrl(c), "_blank", "noopener");
+      }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("mapOverlay").classList.contains("show")) { e.stopImmediatePropagation(); closeMap(); } }, true);
+
+    /* =========================================================
+       SIMPANAN: koleksi menu favorit & "Makan Nanti"
+       Disimpan di localStorage perangkat ini (belum sinkron antar perangkat).
+       ========================================================= */
+    const Saved = (() => {
+      const KEY = "uimakanyuk-saved-v1";
+      const DEFAULTS = () => ({ cols: [
+        { id: "later", name: "Makan Nanti", emoji: "⏰", fixed: true, items: [] },
+        { id: "fav", name: "Favorit", emoji: "❤️", fixed: true, items: [] },
+      ] });
+      let data;
+      try { data = JSON.parse(localStorage.getItem(KEY)) || DEFAULTS(); } catch { data = DEFAULTS(); }
+      if (!Array.isArray(data.cols) || !data.cols.length) data = DEFAULTS();
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} };
+      const col = (id) => data.cols.find((c) => c.id === id);
+      return {
+        cols: () => data.cols,
+        col,
+        has: (key) => data.cols.some((c) => c.items.some((x) => x.key === key)),
+        inCol: (id, key) => !!(col(id) && col(id).items.some((x) => x.key === key)),
+        toggle(id, key) {
+          const c = col(id); if (!c) return false;
+          const i = c.items.findIndex((x) => x.key === key);
+          if (i >= 0) c.items.splice(i, 1); else c.items.unshift({ key, at: Date.now() });
+          save(); return i < 0;
+        },
+        add(id, key) { if (!this.inCol(id, key)) this.toggle(id, key); },
+        remove(id, key) { if (this.inCol(id, key)) this.toggle(id, key); },
+        create(name, emoji) {
+          const id = "c" + Date.now().toString(36);
+          data.cols.push({ id, name, emoji, items: [] }); save(); return id;
+        },
+        drop(id) { data.cols = data.cols.filter((c) => c.id !== id || c.fixed); save(); },
+        count: () => new Set(data.cols.flatMap((c) => c.items.map((x) => x.key))).size,
+        // Buang menu yang sudah tidak ada di data (mis. setelah daftar menu diubah)
+        prune(exists) {
+          let changed = false;
+          data.cols.forEach((c) => { const n = c.items.length; c.items = c.items.filter((x) => exists(x.key)); changed = changed || n !== c.items.length; });
+          if (changed) save();
+        },
+      };
+    })();
+    const itemKey = (tenantId, idx) => `${tenantId}:${idx}`;
+    Saved.prune((key) => !!entryByKey(key));
+    function entryByKey(key) {
+      const [tid, idx] = key.split(":");
+      return ALL_ITEMS.find((e) => e.tenant.id === tid && e.idx === Number(idx)) || null;
+    }
+    function saveBtnHtml(tid, idx) {
+      const on = Saved.has(itemKey(tid, idx));
+      return `<span class="dsave ${on ? "on" : ""}" role="button" tabindex="0" data-save-to="${tid}:${idx}" title="${on ? "Tersimpan" : "Simpan"}" aria-label="${on ? "Tersimpan, ubah koleksi" : "Simpan menu ini"}">${on ? "🔖" : '<span class="off-ic">🔖</span>'}</span>`;
+    }
+    function saveLinkHtml(tid, idx) {
+      const on = Saved.has(itemKey(tid, idx));
+      return `<button type="button" class="save-link ${on ? "on" : ""}" data-save-to="${tid}:${idx}">${on ? "🔖 Tersimpan" : "🔖 Simpan"}</button>`;
+    }
+    function refreshSaveMarks() {
+      document.querySelectorAll(".dsave[data-save-to]").forEach((el) => {
+        const [tid, idx] = el.dataset.saveTo.split(":");
+        el.outerHTML = saveBtnHtml(tid, Number(idx));
+      });
+      document.querySelectorAll(".save-link[data-save-to]").forEach((el) => {
+        const [tid, idx] = el.dataset.saveTo.split(":");
+        el.outerHTML = saveLinkHtml(tid, Number(idx));
+      });
+      $("savedCount").textContent = Saved.count();
+    }
+    const sv = { mode: "list", key: null, tab: "later", creating: false, emoji: "🍱", pick: null };
+    const SV_EMOJIS = ["🍱", "🔥", "🪫", "☕", "🍜", "🥤", "🎉", "📚", "🌙", "👯"];
+    function svIcon(e) { return `<span class="ic dimg ${e.cat}" style="aspect-ratio:auto">${foodIcon({ ...e, status: canteenStatus(e.canteen) })}</span>`; }
+    function newColHtml() {
+      return `<div class="sv-new"><input type="text" id="svNewName" maxlength="30" placeholder="Nama koleksi, mis. Pas Tanggal Tua" />
+          <button type="button" class="btn btn-dark" data-sv-create>Buat</button></div>
+        <div class="sv-emojis">${SV_EMOJIS.map((x) => `<button type="button" class="${x === sv.emoji ? "on" : ""}" data-sv-emoji="${x}">${x}</button>`).join("")}</div>`;
+    }
+    function renderSaved() {
+      const panel = $("svPanel");
+      const head = (title, sub) => `<div class="panel-head"><div><h3>${title}</h3><div class="panel-sub">${sub}</div></div>
+        <button type="button" class="x" data-sv-close aria-label="Tutup">×</button></div>`;
+      if (sv.mode === "pick") {
+        const e = entryByKey(sv.key);
+        if (!e) return closeSaved();
+        panel.innerHTML = head("Simpan ke…", "Pilih satu atau beberapa koleksi.") + `
+          <div class="sv-dish">${svIcon(e)}<div><div class="nm">${escapeHtml(e.item.name)}</div>
+            <div class="meta">${rupiah(e.item.price)} · ${escapeHtml(e.tenant.name)} · ${escapeHtml(e.canteen ? e.canteen.nickname || e.canteen.short : "")}</div></div></div>
+          <div class="sv-body">${Saved.cols().map((c) => {
+            const on = Saved.inCol(c.id, sv.key);
+            return `<button type="button" class="sv-col ${on ? "on" : ""}" data-sv-toggle="${c.id}" aria-pressed="${on}">
+              <span class="box">${on ? "✓" : ""}</span><span class="em">${c.emoji}</span><span>${escapeHtml(c.name)}</span><span class="n">${c.items.length}</span></button>`;
+          }).join("")}
+          ${sv.creating ? newColHtml() : `<button type="button" class="sv-col" data-sv-new><span class="box" style="border-style:dashed">＋</span><span class="em"></span><span>Koleksi baru</span></button>`}</div>
+          <div class="panel-foot" style="justify-content:space-between"><button type="button" class="btn" data-sv-open-list>Lihat simpanan</button><button type="button" class="btn btn-dark" data-sv-close>Selesai</button></div>`;
+        return;
+      }
+      if (!Saved.col(sv.tab)) sv.tab = "later";
+      const c = Saved.col(sv.tab);
+      const items = c.items.map((x) => ({ x, e: entryByKey(x.key) })).filter((o) => o.e);
+      const openN = items.filter((o) => canteenStatus(o.e.canteen).key !== "closed").length;
+      panel.innerHTML = head("🔖 Simpanan", `${Saved.count()} menu tersimpan di perangkat ini`) + `
+        <div class="sv-tabs">${Saved.cols().map((k) => `<button type="button" class="sv-tab ${k.id === sv.tab ? "on" : ""}" data-sv-tab="${k.id}">${k.emoji} ${escapeHtml(k.name)}<span class="n">${k.items.length}</span></button>`).join("")}
+          <button type="button" class="sv-tab add" data-sv-new>＋ Koleksi</button></div>
+        ${sv.creating ? newColHtml() : ""}
+        ${items.length ? `<div class="sv-tools"><span>${items.length} menu · ${openN} dari kantin yang buka</span>
+          <span style="display:flex;gap:12px">${openN ? `<button type="button" class="save-link on" data-sv-random>🎲 Pilihkan dari sini</button>` : ""}${c.fixed ? "" : `<button type="button" class="save-link" data-sv-drop>Hapus koleksi</button>`}</span></div>` : ""}
+        <div class="sv-body">${items.length ? items.map(({ x, e }) => {
+          const st = canteenStatus(e.canteen);
+          return `<div class="sv-item ${st.key === "closed" ? "closed" : ""} ${sv.pick === x.key ? "pick" : ""}" data-sv-item="${x.key}">${svIcon(e)}
+            <div><div class="nm">${sv.pick === x.key ? "🎲 " : ""}${escapeHtml(e.item.name)}</div>
+              <div class="meta"><span class="dot ${st.key}"></span>${escapeHtml(e.tenant.name)} · ${escapeHtml(e.canteen ? e.canteen.nickname || e.canteen.short : "")} · ${escapeHtml(st.label)}</div></div>
+            <div class="right"><span class="pr">${rupiah(e.item.price)}</span>
+              <span class="acts"><button type="button" data-sv-go="${x.key}">Lihat stan</button><button type="button" class="rm" data-sv-rm="${x.key}" aria-label="Hapus dari koleksi">Hapus</button></span></div></div>`;
+        }).join("") : `<div class="sv-empty"><div class="big">${c.emoji}</div>Belum ada menu di “${escapeHtml(c.name)}”.<br/>Tekan 🔖 di kartu menu untuk menyimpan.
+          ${c.fixed ? "" : `<div style="margin-top:12px"><button type="button" class="save-link" data-sv-drop>Hapus koleksi ini</button></div>`}</div>`}</div>`;
+    }
+    function openSaved(mode, key) {
+      Object.assign(sv, { mode, key: key || null, creating: false, pick: null });
+      renderSaved();
+      $("svOverlay").classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+    function closeSaved() {
+      $("svOverlay").classList.remove("show");
+      if (![...document.querySelectorAll(".overlay")].some((o) => o.classList.contains("show"))) document.body.style.overflow = "";
+      refreshSaveMarks();
+    }
+    function createCollection() {
+      const name = ($("svNewName").value || "").trim();
+      if (!name) { $("svNewName").focus(); return; }
+      const id = Saved.create(name, sv.emoji);
+      sv.creating = false;
+      if (sv.mode === "pick") Saved.add(id, sv.key); else sv.tab = id;
+      renderSaved(); refreshSaveMarks();
+      toast(sv.mode === "pick" ? `Disimpan ke ${sv.emoji} ${name}` : `Koleksi ${sv.emoji} ${name} dibuat`);
+    }
+    // Tombol 🔖 di mana pun: kartu, panel stan, struk
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-save-to]");
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      const key = b.dataset.saveTo;
+      if (!Saved.has(key)) {
+        Saved.add("later", key);
+        refreshSaveMarks();
+        toast("Disimpan ke ⏰ Makan Nanti · ketuk 🔖 lagi untuk pilih koleksi");
+        return;
+      }
+      openSaved("pick", key);
+    }, true);
+    document.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".dsave")) { e.preventDefault(); e.stopPropagation(); e.target.click(); }
+    }, true);
+    $("svOverlay").addEventListener("click", (e) => {
+      const t = (sel) => e.target.closest(sel);
+      if (e.target.id === "svOverlay" || t("[data-sv-close]")) return closeSaved();
+      if (t("[data-sv-toggle]")) {
+        const id = t("[data-sv-toggle]").dataset.svToggle, c = Saved.col(id);
+        const added = Saved.toggle(id, sv.key);
+        renderSaved(); refreshSaveMarks();
+        return toast(added ? `Disimpan ke ${c.emoji} ${c.name}` : `Dihapus dari ${c.emoji} ${c.name}`);
+      }
+      if (t("[data-sv-new]")) { sv.creating = true; renderSaved(); $("svNewName").focus(); return; }
+      if (t("[data-sv-emoji]")) { const v = $("svNewName").value; sv.emoji = t("[data-sv-emoji]").dataset.svEmoji; renderSaved(); $("svNewName").value = v; $("svNewName").focus(); return; }
+      if (t("[data-sv-create]")) return createCollection();
+      if (t("[data-sv-open-list]")) { sv.mode = "list"; sv.creating = false; renderSaved(); return; }
+      if (t("[data-sv-tab]")) { sv.tab = t("[data-sv-tab]").dataset.svTab; sv.creating = false; sv.pick = null; renderSaved(); return; }
+      if (t("[data-sv-rm]")) { Saved.remove(sv.tab, t("[data-sv-rm]").dataset.svRm); renderSaved(); refreshSaveMarks(); return; }
+      if (t("[data-sv-drop]")) {
+        const c = Saved.col(sv.tab);
+        if (c && !c.fixed && confirm(`Hapus koleksi “${c.name}”? Menu di dalamnya tidak ikut terhapus dari koleksi lain.`)) { Saved.drop(c.id); sv.tab = "later"; renderSaved(); refreshSaveMarks(); }
+        return;
+      }
+      if (t("[data-sv-random]")) {
+        const pool = Saved.col(sv.tab).items.map((x) => x.key).filter((k) => { const en = entryByKey(k); return en && canteenStatus(en.canteen).key !== "closed"; });
+        const choices = pool.length > 1 ? pool.filter((k) => k !== sv.pick) : pool;
+        sv.pick = choices[Math.floor(Math.random() * choices.length)];
+        renderSaved();
+        const row = $("svPanel").querySelector(".sv-item.pick");
+        if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        return;
+      }
+      if (t("[data-sv-go]")) {
+        const en = entryByKey(t("[data-sv-go]").dataset.svGo);
+        closeSaved();
+        if (en) openTenant(en.tenant.id, en.idx);
+      }
+    });
+    $("svOverlay").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "svNewName") { e.preventDefault(); createCollection(); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("svOverlay").classList.contains("show")) { e.stopImmediatePropagation(); closeSaved(); } }, true);
+    $("savedBtn").addEventListener("click", () => openSaved("list"));
+    $("savedCount").textContent = Saved.count();
+
+    /* =========================================================
+       KOCOK MENU → STRUK
+       ========================================================= */
+    let lastPick = null, rolling = false;
+
+    /* Cakupan kocok: "near" = kantin tempatmu + tetangganya di rute Bikun,
+       "all" = semua kantin. Belum pakai GPS/koordinat; kalau mau tetangga
+       yang lebih akurat, isi `near: ["id1", "id2"]` di CANTEENS. */
+    const shake = { scope: null, here: null };
+    const DEFAULT_HERE = "fasilkom-baru";
+    function shakeScope() { return shake.scope || (state.canteen !== "ALL" ? "near" : "all"); }
+    function shakeHere() { return shake.here || (state.canteen !== "ALL" ? state.canteen : DEFAULT_HERE); }
+    function nearIds(id) {
+      const c = canteenById[id];
+      if (c && Array.isArray(c.near)) return [id, ...c.near.filter((x) => canteenById[x])];
+      const i = CANTEENS.findIndex((x) => x.id === id);
+      return [CANTEENS[i - 1], CANTEENS[i], CANTEENS[i + 1]].filter(Boolean).map((x) => x.id);
+    }
+    const shortName = (id) => { const c = canteenById[id]; return c ? c.nickname || c.short : id; };
+    function renderShakeScope() {
+      const scope = shakeScope(), here = shakeHere();
+      const near = nearIds(here).filter((id) => id !== here);
+      $("shakeScope").innerHTML = `
+        <div class="seg" role="group" aria-label="Cakupan kocok">
+          <button type="button" data-shake-scope="near" aria-pressed="${scope === "near"}">📍 Dekat sini</button>
+          <button type="button" data-shake-scope="all" aria-pressed="${scope === "all"}">🗺️ Semua kantin</button>
+        </div>
+        ${scope === "near" ? `<div class="here"><label for="hereSelect">Aku lagi di</label>
+          <select id="hereSelect">${CANTEENS.map((c) => `<option value="${c.id}" ${c.id === here ? "selected" : ""}>${escapeHtml(c.nickname ? `${c.nickname} (${c.short})` : c.short)}</option>`).join("")}</select>
+          <span class="near-list">+ halte sebelah: ${near.map((id) => escapeHtml(shortName(id))).join(", ")}</span></div>` : ""}`;
+    }
+    function shakePool() {
+      const ids = shakeScope() === "near" ? new Set(nearIds(shakeHere())) : null;
+      return ALL_ITEMS.filter((e) => (!ids || ids.has(e.tenant.faculty)) && fits(e.item.price)
+        && (state.cat === "ALL" || e.cat === state.cat) && canteenStatus(e.canteen).key !== "closed");
+    }
+
+    function shakeMenu() {
+      if (rolling) return;
+      const pool = shakePool();
+      const btn = $("shakeBtn");
+      const near = shakeScope() === "near";
+      if (!pool.length) {
+        $("receipt").innerHTML = `<div class="receipt"><div class="c">${near
+          ? `Belum ada kantin buka di sekitar ${escapeHtml(shortName(shakeHere()))} yang cocok dengan budget ini.`
+          : "Belum ada kantin buka yang cocok dengan budget ini."}</div>
+          ${near ? `<div class="receipt-actions"><button type="button" data-shake-scope="all" data-reshake>Coba semua kantin</button></div>` : ""}</div>`;
+        return;
+      }
+      let p = pool[Math.floor(Math.random() * pool.length)];
+      for (let i = 0; i < 10 && pool.length > 1 && lastPick && p.item === lastPick.item; i++) p = pool[Math.floor(Math.random() * pool.length)];
+      lastPick = p;
+      rolling = true;
+      btn.disabled = true;
+      btn.classList.add("rolling");
+      setTimeout(() => {
+        btn.classList.remove("rolling");
+        btn.disabled = false;
+        rolling = false;
+        const now = new Date();
+        const stamp = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const max = maxPrice();
+        $("receipt").innerHTML = `
+          <div class="receipt">
+            <div class="c big">STRUK TAKDIR</div>
+            <div class="c sm">UI Makan Yuk · ${stamp}</div>
+            <div class="hr"></div>
+            <div class="row"><span>1x ${escapeHtml(p.item.name)}</span><span>${num(p.item.price)}</span></div>
+            <div class="sm">   ${escapeHtml(p.tenant.name)}</div>
+            <div class="sm">   Stan ${escapeHtml(p.tenant.booth)} · ${escapeHtml(p.canteen ? p.canteen.short : "")}</div>
+            <div class="hr"></div>
+            <div class="row big"><span>TOTAL</span><span>${rupiah(p.item.price)}</span></div>
+            ${max < Infinity ? `<div class="row sm"><span>Sisa budget</span><span>${rupiah(max - p.item.price)}</span></div>` : ""}
+            <div class="c sm" style="margin-top:6px">*** terima kasih, selamat makan ***</div>
+            <div class="c sm">${near ? `dekat ${escapeHtml(shortName(shakeHere()))} · ${pool.length} pilihan` : `semua kantin · ${pool.length} pilihan`}</div>
+            <div class="receipt-actions"><button type="button" data-tenant="${p.tenant.id}" data-idx="${p.idx}">Lihat stan</button><button type="button" class="reshake" data-reshake>🎲 Kocok lagi</button><button type="button" data-save-to="${p.tenant.id}:${p.idx}">🔖 Nanti</button></div>
+          </div>`;
+      }, 550);
+    }
+
+    /* =========================================================
+       ROTATOR JUDUL & SARAN
+       ========================================================= */
+    const CRAVINGS = ["bakso", "ayam geprek", "mie ayam", "es kopi", "rendang", "dimsum", "nasi goreng", "kebab", "es teh", "soto"];
+    function startRotator() {
+      const el = $("rotator");
+      let i = 0;
+      el.addEventListener("click", () => setQuery(el.textContent));
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      setInterval(() => {
+        if (document.hidden) return;
+        el.classList.add("out");
+        setTimeout(() => {
+          i = (i + 1) % CRAVINGS.length;
+          el.textContent = CRAVINGS[i];
+          el.classList.remove("out");
+        }, 250);
+      }, 2600);
+    }
+
+    function renderSuggest() {
+      const words = ["ayam", "mie", "kopi", "es teh", "nasi goreng", "dimsum"];
+      $("suggest").innerHTML = `<span>Sering dicari:</span>` + words.map((w) => `<button type="button" class="chip" data-q="${w}">${w}</button>`).join("");
+    }
+
+    function renderLive() {
+      const open = CANTEENS.filter((c) => ["open", "soon"].includes(canteenStatus(c).key)).length;
+      $("liveCount").lastElementChild.textContent = `${open} kantin buka sekarang`;
+      $("canteenCount").textContent = `${CANTEENS.length} kantin`;
+    }
+
+    /* =========================================================
+       URL & EVENT
+       ========================================================= */
+    function syncUrl() {
+      try {
+        const url = new URL(location.href);
+        const set = (k, v, def) => (v !== def && v !== "" ? url.searchParams.set(k, v) : url.searchParams.delete(k));
+        set("q", state.query.trim(), "");
+        set("kantin", state.canteen, "ALL");
+        set("budget", maxPrice() === Infinity ? "" : String(maxPrice()), "");
+        set("buka", state.openOnly ? "1" : "", "");
+        set("kat", state.cat, "ALL");
+        history.replaceState(null, "", url);
+      } catch (e) { /* file:// */ }
+    }
+
+    function update(changes, opts = {}) {
+      Object.assign(state, changes);
+      if (!("limit" in changes)) state.limit = PAGE;
+      if ("canteen" in changes) {
+        renderStops();
+        if (changes.canteen !== "ALL") { shake.here = changes.canteen; shake.scope = "near"; }
+        renderShakeScope();
+      }
+      render();
+      syncUrl();
+      if (opts.scrollToContent) $("content").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function setQuery(q) {
+      $("searchInput").value = q;
+      $("searchBox").classList.toggle("has-value", !!q);
+      update({ query: q });
+      if (q) $("content").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function init() {
+      const params = new URLSearchParams(location.search);
+      state.query = params.get("q") || "";
+      if (canteenById[params.get("kantin")]) state.canteen = params.get("kantin");
+      const b = BUDGET_STEPS.indexOf(Number(params.get("budget")));
+      if (b >= 0) state.budget = b;
+      state.openOnly = params.get("buka") === "1";
+      if (CATEGORY_PILLS.some((c) => c.id === params.get("kat"))) state.cat = params.get("kat");
+      $("searchInput").value = state.query;
+      $("searchBox").classList.toggle("has-value", !!state.query);
+
+      $("searchInput").addEventListener("input", (e) => {
+        $("searchBox").classList.toggle("has-value", !!e.target.value);
+        update({ query: e.target.value });
+      });
+      $("searchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); $("content").scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+      $("clearBtn").addEventListener("click", (e) => { e.preventDefault(); setQuery(""); $("searchInput").focus(); });
+      $("budgetSlider").addEventListener("input", (e) => update({ budget: Number(e.target.value) }));
+      $("shakeBtn").addEventListener("click", shakeMenu);
+      renderShakeScope();
+      document.addEventListener("click", (e) => {
+        const sc = e.target.closest("[data-shake-scope]");
+        if (sc) { shake.scope = sc.dataset.shakeScope; renderShakeScope(); }
+        if (e.target.closest("[data-reshake]")) shakeMenu();
+      });
+      document.addEventListener("change", (e) => {
+        if (e.target.id === "hereSelect") { shake.here = e.target.value; shake.scope = "near"; renderShakeScope(); }
+      });
+      $("homeLink").addEventListener("click", (e) => { e.preventDefault(); $("searchInput").value = ""; $("searchBox").classList.remove("has-value"); update({ query: "", canteen: "ALL" }); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+      document.addEventListener("click", (e) => {
+        const catBtn = e.target.closest("[data-cat]");
+        if (catBtn && !catBtn.closest(".overlay")) return update({ cat: catBtn.dataset.cat });
+        const el = e.target.closest("[data-tenant], [data-canteen], [data-action], [data-sort], [data-q]");
+        if (!el || el.closest(".overlay")) return;
+        if (el.dataset.tenant) return openTenant(el.dataset.tenant, el.dataset.idx !== undefined ? Number(el.dataset.idx) : -1);
+        if (el.dataset.canteen) return update({ canteen: el.dataset.canteen });
+        if (el.dataset.sort) return update({ sort: el.dataset.sort });
+        if (el.dataset.q) return setQuery(el.dataset.q);
+        if (el.dataset.action === "more") return update({ limit: state.limit + PAGE });
+        if (el.dataset.action === "widen") return update({ canteen: "ALL", budget: 6, cat: "ALL" });
+        if (el.dataset.action === "show-closed") return update({ openOnly: false });
+      });
+
+      $("closeBtn").addEventListener("click", closeTenant);
+      $("overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") closeTenant(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && $("overlay").classList.contains("show") && !$("ppOverlay").classList.contains("show")) closeTenant();
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (e.key === "/" && !["input", "textarea"].includes(tag)) { e.preventDefault(); $("searchInput").focus(); }
+      });
+      window.addEventListener("resize", () => requestAnimationFrame(moveBus));
+
+      renderLive();
+      // Perbarui status buka/tutup tiap menit kalau ada kantin yang berubah status
+      let statusSig = CANTEENS.map((c) => canteenStatus(c).key).join();
+      setInterval(() => {
+        const sig = CANTEENS.map((c) => canteenStatus(c).key).join();
+        if (sig === statusSig) return;
+        statusSig = sig;
+        renderLive(); renderStops(); render();
+      }, 60000);
+      updatePassBtn();
+      renderSuggest();
+      renderStops();
+      render();
+      startRotator();
+      // Buka langsung paspor contoh untuk presentasi: index.html?demo=paspor
+      if (new URLSearchParams(location.search).get("demo") === "paspor") startDemo();
+      // Link bagikan: ?stan=<id>&menu=<index> langsung membuka panel stan
+      const sharedStall = params.get("stan");
+      if (sharedStall && TENANTS.some((t) => t.id === sharedStall)) openTenant(sharedStall, Number(params.get("menu") ?? -1));
+      $("shareBtn").addEventListener("click", shareStall);
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-open-only]")) update({ openOnly: e.target.checked });
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
